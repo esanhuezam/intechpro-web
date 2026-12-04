@@ -387,8 +387,8 @@
                 class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
             </div>
             <div>
-              <label for="inputClientEmail" class="block text-xs font-medium text-slate-600 mb-1">Correo electrónico</label>
-              <input id="inputClientEmail" type="email" placeholder="cliente@correo.cl"
+              <label for="inputClientEmail" class="block text-xs font-medium text-slate-600 mb-1">Correo para el comprobante (obligatorio)</label>
+              <input id="inputClientEmail" type="email" required autocomplete="email" placeholder="cliente@correo.cl"
                 class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
             </div>
           </div>
@@ -451,7 +451,7 @@
           </div>
 
           <!-- Payment Mode (50% Deposit vs 100%) -->
-          <p id="paymentNote" hidden class="text-sm text-slate-300">Envía el pedido para coordinar el pago con el taller.</p>
+          <p id="paymentNote" hidden class="text-sm text-slate-300">Compra en línea pendiente de activación.</p>
           <div id="paymentDetails" class="bg-slate-800/90 rounded-xl p-3 space-y-2 border border-slate-700">
             <p class="text-xs font-semibold text-slate-200">Modalidad de pago</p>
             <div class="grid grid-cols-2 gap-2">
@@ -588,24 +588,9 @@
         </button>
         <p id="shareStatus" role="status" class="text-sm text-slate-600"></p>
         <pre id="orderSummaryPre" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 whitespace-pre-wrap text-slate-800 font-mono max-h-52 overflow-y-auto"></pre>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <a id="btnWhatsappOrder" href="#" target="_blank" rel="noopener noreferrer"
-            class="w-full py-2.5 px-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl text-center transition-colors">
-            Enviar pedido por WhatsApp
-          </a>
-          <button id="btnMailtoOrder" type="button" aria-expanded="false" aria-controls="orderEmailOptions"
-            class="w-full py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl text-center transition-colors">
-            Enviar pedido por correo
-          </button>
-        </div>
-        <div id="orderEmailOptions" hidden class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 space-y-2">
-          <p class="text-sm text-slate-800">Envía el resumen y los archivos originales a <strong id="orderEmailRecipient"></strong>.</p>
-          <div class="flex flex-wrap gap-3 text-sm font-semibold text-indigo-700">
-            <a id="orderEmailApp" class="underline" href="#">Abrir mi aplicación de correo</a>
-            <a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" class="underline">Abrir Gmail en el navegador</a>
-          </div>
-          <p class="text-xs text-slate-600">Si usas Gmail en el navegador, copia el texto del pedido, pégalo en un mensaje nuevo y adjunta los diseños.</p>
-        </div>
+        <p id="orderPendingNotice" hidden class="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-sm text-indigo-900">
+          Aquí puedes revisar tu pedido. La compra en línea está pendiente de activación.
+        </p>
         <button id="btnShareDesign" type="button" hidden class="px-2 py-2 text-sm font-medium text-slate-600 underline">
           Compartir
         </button>
@@ -613,9 +598,6 @@
           class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl transition-colors">
           Copiar texto del pedido
         </button>
-        <p id="orderSendHint" class="text-[11px] text-slate-500 leading-snug">
-          Al enviar por WhatsApp o correo, adjunta tu archivo original en tamaño real para asegurar la máxima calidad de impresión.
-        </p>
       </div>
     </div>
   </div>
@@ -780,15 +762,6 @@
     const shareStatus = document.getElementById('shareStatus');
     const testMode = new URLSearchParams(location.search).get('simular') === '1';
     const btnDownloadTestEmail = document.getElementById('btnDownloadTestEmail');
-    const btnMailtoOrder = document.getElementById('btnMailtoOrder');
-    const orderEmailOptions = document.getElementById('orderEmailOptions');
-
-    btnMailtoOrder.addEventListener('click', () => {
-      orderEmailOptions.hidden = !orderEmailOptions.hidden;
-      btnMailtoOrder.setAttribute('aria-expanded', String(!orderEmailOptions.hidden));
-      if (!orderEmailOptions.hidden) orderEmailOptions.scrollIntoView({ block: 'nearest' });
-    });
-    const btnWhatsappOrder = document.getElementById('btnWhatsappOrder');
     const footerEmailLink = document.getElementById('footerEmailLink');
     const footerWhatsappLink = document.getElementById('footerWhatsappLink');
     const toastEl = document.getElementById('toast');
@@ -1278,7 +1251,7 @@
       paymentNote.hidden = !order.jobs.length;
       paymentNote.textContent = testMode
         ? 'Modo de prueba · Pago simulado'
-        : 'Envía el pedido para coordinar el pago con el taller.';
+        : 'Compra en línea pendiente de activación.';
       const addJob = document.getElementById('btnAddJob');
       addJob.disabled = !quote.valid;
       addJob.textContent = state.editingJob ? 'Guardar cambios' : 'Agregar al carro';
@@ -1538,6 +1511,13 @@
 
     function openOrderModal() {
       if (!state.jobs.length || state.editingJob) return;
+      const email = inputClientEmail.value.trim();
+      inputClientEmail.setCustomValidity(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        ? '' : 'Ingresa un correo válido para el comprobante.');
+      if (!inputClientEmail.reportValidity()) {
+        inputClientEmail.focus();
+        return;
+      }
       if (state.deliveryMode === 'delivery' && !inputAddress.value.trim()) {
         showToast('Ingresa la dirección de entrega para continuar.');
         inputAddress.focus();
@@ -1552,7 +1532,7 @@
       });
       document.getElementById('orderDimensions').replaceChildren(...rows);
       document.getElementById('orderModalTitle').textContent = testMode ? 'Compra de prueba' : 'Completa tu pedido';
-      document.getElementById('orderSendHint').hidden = testMode;
+      document.getElementById('orderPendingNotice').hidden = testMode;
       orderSummaryPre.textContent = testMode ? buildTestEmail() : text;
       if (testMode) {
         const filesSignature = jobs.map(({ file }) => file ? [file.name, file.size, file.lastModified] : null);
@@ -1569,21 +1549,12 @@
       btnDownloadTestEmail.hidden = !testMode;
       document.getElementById('testSendPanel').hidden = !testMode;
       btnSendTestEmail.disabled = testEmailSent;
-      btnWhatsappOrder.hidden = testMode;
-      btnMailtoOrder.hidden = testMode;
-      orderEmailOptions.hidden = true;
-      btnMailtoOrder.setAttribute('aria-expanded', 'false');
       shareStatus.textContent = '';
       originalFileBadge.hidden = !testMode;
       originalFileBadge.textContent = testMode
         ? `Prueba con ${files.length} archivo(s) adjunto(s). El envío va a visiongrafic@gmail.com y el pago es simulado.`
         : '';
 
-      const subject = encodeURIComponent(`Nuevo pedido Visión Gráfica — ${inputClientName.value.trim() || state.fileName}`);
-      const body = encodeURIComponent(text);
-      document.getElementById('orderEmailRecipient').textContent = state.config.shopEmail;
-      document.getElementById('orderEmailApp').href = `mailto:${state.config.shopEmail}?subject=${subject}&body=${body}`;
-      btnWhatsappOrder.href = `https://wa.me/${state.config.shopWhatsapp}?text=${body}`;
       orderModal.classList.remove('hidden');
     }
 
@@ -1779,6 +1750,7 @@
     inputQty.addEventListener('change', () => { inputQty.value = state.qty; });
 
     document.getElementById('btnCopyQuote').addEventListener('click', () => copyText(buildQuoteText()));
+    inputClientEmail.addEventListener('input', () => inputClientEmail.setCustomValidity(''));
     document.getElementById('btnSendOrder').addEventListener('click', openOrderModal);
     function goToCart() {
       const title = document.getElementById('cartTitle');
