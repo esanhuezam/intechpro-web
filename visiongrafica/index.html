@@ -283,8 +283,11 @@
           <div id="imageScaleControls" hidden class="space-y-2 border-t border-slate-200 pt-3">
             <label for="imageScalePercent" class="block text-xs font-medium text-slate-700">Escala de impresión (%)</label>
             <div class="flex flex-wrap items-center gap-2">
-              <input id="imageScalePercent" type="number" min="1" step="any" value="100" inputmode="decimal"
-                aria-describedby="originalSizeInfo" class="w-24 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5" />
+              <div class="inline-flex items-center rounded-lg border border-slate-300 bg-slate-50 focus-within:ring-2 focus-within:ring-indigo-500">
+                <input id="imageScalePercent" type="number" min="1" step="any" value="100" inputmode="decimal"
+                  aria-describedby="originalSizeInfo" class="w-20 rounded-l-lg bg-transparent pl-3 text-right focus:outline-none" />
+                <span aria-hidden="true" class="pl-1 pr-3 font-semibold text-slate-700">%</span>
+              </div>
               <button id="btnApplyScale" type="button" class="rounded-lg border border-indigo-300 px-3 py-2 text-sm font-semibold text-indigo-800">Aplicar</button>
               <button id="btnOriginalSize" type="button" class="rounded-lg px-2 py-2 text-sm font-semibold text-indigo-800 underline">Tamaño original</button>
             </div>
@@ -674,7 +677,7 @@
       { id: 'lienzo_pvc', name: 'Lienzo PVC 13 oz', desc: 'Ideal para exteriores, pendones y letreros.', netPricePerSqm: 9000, supportsEyelets: true },
       { id: 'vinilo', name: 'Vinilo Adhesivo', desc: 'Para vidrios, muros lisos, vehículos y gráficas.', netPricePerSqm: 9000, supportsEyelets: false },
       { id: 'one_way_vision', name: 'One Way Vision', desc: 'Microperforado para gráfica vehicular. Instalación se cotiza aparte.', netPricePerSqm: 15000, supportsEyelets: false },
-      { id: 'roller', name: 'Pendón roller', desc: 'Estructura de 80 × 200 cm con tela impresa montada.', roller: true, baseNet: 32000, netPricePerSqm: 12000, supportsEyelets: false },
+      { id: 'roller', name: 'Pendón Roller', desc: 'Estructura de 80 × 200 cm con tela impresa montada.', roller: true, baseNet: 32000, netPricePerSqm: 12000, supportsEyelets: false },
       { id: 'pendon_tubos', name: 'Pendón con tubos de PVC', desc: 'Pendón suspendido con tubos de PVC.', netPricePerSqm: null, supportsEyelets: false }
     ];
 
