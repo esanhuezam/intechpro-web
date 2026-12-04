@@ -58,6 +58,9 @@
     #fileMeta { overflow-wrap: anywhere; white-space: normal; }
     .job-list li + li { margin-top: .5rem; }
     .job-list li { overflow-wrap: anywhere; }
+    #cartTitle { scroll-margin-top: 5rem; }
+    #savedJobs button { min-height: 2.5rem; padding: 0 .5rem; }
+    button:disabled { opacity: .55; cursor: default; }
     #btnAddJob { padding: .65rem .9rem; border: 1px solid #aebbd1; border-radius: .75rem; }
     .vg-layout { display: grid; gap: 1rem; align-items: start; }
     .vg-layout section { min-width: 0; }
@@ -115,8 +118,8 @@
 
         <!-- Live Final Value Pill -->
         <div class="hidden sm:flex items-center gap-2 bg-slate-900 text-white px-3.5 py-1.5 rounded-xl shadow-sm">
-          <span class="text-[11px] text-slate-300 font-medium">Valor final:</span>
-          <span id="headerLiveTotal" class="text-sm font-extrabold text-emerald-400">$10.710</span>
+          <span class="text-[11px] text-slate-300 font-medium">Carro:</span>
+          <span id="headerLiveTotal" class="text-sm font-extrabold text-emerald-400">$0</span>
         </div>
 
         <button id="btnOpenSettings" hidden type="button"
@@ -145,6 +148,7 @@
               <h2 class="text-sm font-bold text-slate-900">Adjunta tu diseño</h2>
               <p class="text-xs text-slate-500">Opcional para calcular el precio. Formatos PNG, JPG y WebP.</p>
             </div>
+            <button id="btnClearJob" type="button" class="text-sm font-semibold underline">Comenzar de cero</button>
             <button id="btnLoadSample" type="button"
               class="text-xs font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 rounded-lg transition-colors">
               Usar ejemplo
@@ -218,7 +222,7 @@
             <p id="instantSubtext" class="text-xs text-slate-300 mt-0.5">Neto $9.000 + IVA • 1 unid.</p>
           </div>
           <div class="text-right">
-            <span id="instantFinalPrice" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">$10.710</span>
+            <span id="instantFinalPrice" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">$0</span>
             <span class="block text-[10px] text-slate-300">IVA incluido (CLP)</span>
           </div>
         </div>
@@ -239,12 +243,12 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="inputWidth" class="block text-xs font-medium text-slate-600 mb-1">Ancho (cm)</label>
-              <input id="inputWidth" type="number" min="5" max="1000" step="0.5" value="100"
+              <input id="inputWidth" type="number" min="0" max="1000" step="0.5" value="0"
                 class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
             </div>
             <div>
               <label for="inputHeight" class="block text-xs font-medium text-slate-600 mb-1">Alto (cm)</label>
-              <input id="inputHeight" type="number" min="5" max="1000" step="0.5" value="100"
+              <input id="inputHeight" type="number" min="0" max="1000" step="0.5" value="0"
                 class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
             </div>
           </div>
@@ -393,7 +397,7 @@
             </div>
           </div>
 
-          <p class="text-sm text-slate-200">Ancho × alto <strong id="summaryDimensions" class="text-lg text-white">100 × 100 cm</strong></p>
+          <p class="text-sm text-slate-200">Ancho × alto <strong id="summaryDimensions" class="text-lg text-white">0 × 0 cm</strong></p>
           <div id="priceDetails" class="space-y-1.5 text-xs sm:text-sm border-t border-slate-800 pt-3">
             <div class="flex justify-between text-slate-300 gap-2">
               <span id="summaryMaterialLabel">Lienzo PVC 13 oz ($9.000 + IVA/m²) • 1,00 m²</span>
@@ -414,34 +418,42 @@
               <span>IVA (19%)</span>
               <span id="summaryIva" class="font-medium text-white">$1.710</span>
             </div>
+            <div class="flex justify-between items-baseline border-t border-slate-800 pt-3 mt-2">
+              <span class="text-base font-bold text-white">Total del trabajo</span>
+              <span id="summaryTotal" class="text-2xl font-extrabold text-emerald-400">$0</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="btnAddJob" type="button" class="text-sm font-semibold">Agregar al carro</button>
+            <button id="btnCancelEdit" type="button" hidden class="px-2 text-sm underline">Cancelar edición</button>
+          </div>
+          <div id="savedJobPanel" class="border-t border-slate-700 pt-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-lg font-bold" tabindex="-1" id="cartTitle">Carro</h2>
+              <button id="btnEmptyCart" type="button" class="px-2 py-2 text-sm underline">Vaciar carro</button>
+            </div>
+            <p id="cartEmptyMessage" class="text-sm text-slate-300">Agrega un trabajo para comenzar.</p>
+            <ul id="savedJobs" class="job-list mt-2 text-sm"></ul>
             <div id="summaryDeliveryRow" class="hidden flex justify-between text-cyan-300">
               <span id="summaryDeliveryLabel">Despacho a domicilio</span>
               <span id="summaryDeliveryCost" class="font-medium">+$3.500</span>
             </div>
-            <div class="flex justify-between items-baseline border-t border-slate-800 pt-3 mt-2">
-              <span class="text-base font-bold text-white">Total final</span>
-              <span id="summaryTotal" class="text-2xl font-extrabold text-emerald-400">$10.710</span>
-            </div>
-          </div>
-
-          <button id="btnAddJob" type="button" class="w-full text-sm font-semibold">Agregar otro trabajo</button>
-          <div id="savedJobPanel" hidden>
-            <p class="text-sm font-bold">Trabajos guardados</p>
-            <ul id="savedJobs" class="job-list mt-2 text-sm"></ul>
-            <p class="mt-3 text-sm">Total del pedido · <strong id="jobsTotal"></strong></p>
+            <p class="mt-3 text-sm">Total del pedido · <strong id="jobsTotal">$0</strong></p>
           </div>
 
           <!-- Payment Mode (50% Deposit vs 100%) -->
+          <p id="paymentNote" hidden class="text-sm text-slate-300">Envía el pedido para coordinar el pago con el taller.</p>
           <div id="paymentDetails" class="bg-slate-800/90 rounded-xl p-3 space-y-2 border border-slate-700">
-            <p class="text-xs font-semibold text-slate-200">Modalidad de pago / compromiso:</p>
+            <p class="text-xs font-semibold text-slate-200">Modalidad de pago</p>
             <div class="grid grid-cols-2 gap-2">
               <button id="btnPay50" type="button"
                 class="py-2 px-2.5 rounded-lg text-xs font-semibold border border-emerald-400 bg-emerald-500/20 text-emerald-200 transition-colors">
-                Abonar 50% ahora
+                Abonar 50%
               </button>
               <button id="btnPay100" type="button"
                 class="py-2 px-2.5 rounded-lg text-xs font-semibold border border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors">
-                Pagar 100% ahora
+                Pagar 100%
               </button>
             </div>
             <div class="flex items-center justify-between text-xs pt-1">
@@ -467,7 +479,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
-              <span>Revisar cotización</span>
+              <span>Revisar pedido y pago</span>
             </button>
           </div>
         </div>
@@ -501,12 +513,12 @@
   <!-- Sticky Mobile Bottom Price Bar -->
   <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900 text-white border-t border-slate-800 px-4 py-2.5 flex items-center justify-between gap-3">
     <div>
-      <span class="block text-[10px] text-slate-400 uppercase font-semibold">Total final (IVA incl.)</span>
-      <span id="mobileLiveTotal" class="text-lg font-extrabold text-emerald-400">$10.710</span>
+      <span class="block text-[10px] text-slate-400 uppercase font-semibold">Total del carro</span>
+      <span id="mobileLiveTotal" class="text-lg font-extrabold text-emerald-400">$0</span>
     </div>
     <button id="btnMobileSend" type="button"
       class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">
-      Revisar cotización
+      Ver carro
     </button>
   </div>
 
@@ -636,6 +648,9 @@
     const state = {
       config: loadConfig(),
       jobs: [],
+      editingJob: null,
+      draftBeforeEdit: null,
+      fileReadVersion: 0,
       image: null,
       originalFile: null,
       fileName: 'ejemplo_vision_grafica.png',
@@ -643,8 +658,8 @@
       naturalWidth: 1500,
       naturalHeight: 1500,
       aspectRatio: 1,
-      widthCm: 100,
-      heightCm: 100,
+      widthCm: 0,
+      heightCm: 0,
       lockRatio: true,
       dimensionsBeforeFit: null,
       rollerHeightCm: 200,
@@ -655,7 +670,7 @@
       qty: 1,
       deliveryMode: 'pickup',
       selectedZoneId: 'chiguayante',
-      payMode: '50'
+      payMode: '100'
     };
 
     // DOM refs
@@ -750,6 +765,8 @@
     }
 
     function createSampleImage(showPreview = false) {
+      state.fileReadVersion++;
+      fileInput.value = '';
       state.showPreview = showPreview;
       const off = document.createElement('canvas');
       off.width = 1500;
@@ -795,8 +812,8 @@
       state.naturalHeight = off.height;
       state.aspectRatio = 1;
       state.lockRatio = true;
-      state.widthCm = 100;
-      state.heightCm = 100;
+      state.widthCm = showPreview ? 100 : 0;
+      state.heightCm = showPreview ? 100 : 0;
       syncDimensionInputs();
       updateAll();
     }
@@ -806,10 +823,12 @@
         showToast('Por favor selecciona un archivo de imagen válido.');
         return;
       }
+      const version = ++state.fileReadVersion;
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
+          if (version !== state.fileReadVersion) return;
           state.dimensionsBeforeFit = null;
           state.image = img;
           state.originalFile = file;
@@ -892,20 +911,21 @@
 
     function calculateQuote() {
       const mat = getSelectedMaterial();
-      const wCm = mat.roller ? 80 : Math.max(5, Number(state.widthCm) || 5);
-      const hCm = mat.roller ? state.rollerHeightCm : Math.max(5, Number(state.heightCm) || 5);
+      const wCm = mat.roller ? 80 : state.widthCm > 0 ? Math.max(5, state.widthCm) : 0;
+      const hCm = mat.roller ? state.rollerHeightCm : state.heightCm > 0 ? Math.max(5, state.heightCm) : 0;
       const qty = Math.min(500, Math.max(1, parseInt(state.qty, 10) || 1));
 
       const areaSqm = (wCm / 100) * (hCm / 100);
-      const pendingPrice = mat.netPricePerSqm == null;
-      const billableArea = Math.max(MIN_PRINT_AREA, areaSqm);
+      const valid = wCm > 0 && hCm > 0;
+      const pendingPrice = valid && mat.netPricePerSqm == null;
+      const billableArea = valid ? Math.max(MIN_PRINT_AREA, areaSqm) : 0;
       const printNetUnit = (mat.baseNet ?? 0) + billableArea * (mat.netPricePerSqm ?? 0);
-      const eyelets = computeEyeletPositions(wCm, hCm);
+      const eyelets = valid ? computeEyeletPositions(wCm, hCm) : [];
       const eyeletNetUnit = eyelets.length * state.config.eyeletNetPrice;
 
       let unitNet = printNetUnit + eyeletNetUnit;
       let minApplied = false;
-      if (unitNet < state.config.minOrderNetPrice) {
+      if (valid && unitNet < state.config.minOrderNetPrice) {
         unitNet = state.config.minOrderNetPrice;
         minApplied = true;
       }
@@ -916,7 +936,7 @@
       const deliveryCost = state.deliveryMode === 'delivery' ? zone.price : 0;
 
       return {
-        mat, wCm, hCm, qty, areaSqm, billableArea, pendingPrice,
+        mat, wCm, hCm, qty, areaSqm, valid, pendingPrice,
         printNetTotal: printNetUnit * qty,
         eyelets,
         eyeletNetTotal: eyeletNetUnit * qty,
@@ -929,11 +949,11 @@
     }
 
     function getOrder(current = calculateQuote()) {
-      const jobs = [...state.jobs, { quote: current, file: state.originalFile }];
+      const jobs = state.jobs;
       const pendingPrice = jobs.some(job => job.quote.pendingPrice);
       const netSubtotal = jobs.reduce((total, job) => total + job.quote.netSubtotal, 0);
       const ivaAmount = netSubtotal * IVA_RATE;
-      const grandTotal = Math.round(netSubtotal + ivaAmount + current.deliveryCost);
+      const grandTotal = Math.round(netSubtotal + ivaAmount + (jobs.length ? current.deliveryCost : 0));
       const payNow = state.payMode === '50' ? Math.round(grandTotal * 0.5) : grandTotal;
       return { jobs, pendingPrice, netSubtotal, ivaAmount, grandTotal, payNow, payBalance: grandTotal - payNow };
     }
@@ -942,23 +962,95 @@
       return `${quote.mat.name} · ${quote.wCm} × ${quote.hCm} cm · ${quote.qty} unid.`;
     }
 
+    function captureDraft() {
+      const { selectedMaterialId, qty, rollerHeightCm, eyeletsEnabled, eyeletSpacing,
+        eyeletPlacement, widthCm, heightCm, lockRatio, dimensionsBeforeFit, image,
+        originalFile, fileName, fileSizeMB, naturalWidth, naturalHeight, aspectRatio,
+        showPreview } = state;
+      return { selectedMaterialId, qty, rollerHeightCm, eyeletsEnabled, eyeletSpacing,
+        eyeletPlacement, widthCm, heightCm, lockRatio, dimensionsBeforeFit, image,
+        originalFile, fileName, fileSizeMB, naturalWidth, naturalHeight, aspectRatio,
+        showPreview };
+    }
+
+    function renderDraft() {
+      inputQty.value = state.qty;
+      rollerHeightInput.value = state.rollerHeightCm;
+      selectEyeletSpacing.value = state.eyeletSpacing;
+      selectEyeletPlacement.value = state.eyeletPlacement;
+      syncDimensionInputs();
+      updateAll();
+    }
+
+    function restoreDraft(draft) {
+      state.fileReadVersion++;
+      fileInput.value = '';
+      Object.assign(state, draft);
+      renderDraft();
+    }
+
+    function resetDraft() {
+      state.selectedMaterialId = 'lienzo_pvc';
+      state.qty = 1;
+      state.rollerHeightCm = 200;
+      state.eyeletsEnabled = false;
+      createSampleImage();
+      renderDraft();
+    }
+
+    function finishEditing() {
+      const draft = state.draftBeforeEdit;
+      state.editingJob = null;
+      state.draftBeforeEdit = null;
+      restoreDraft(draft);
+    }
+
+    function focusEditor() {
+      window.scrollTo({ top: 0 });
+      dropzone.focus({ preventScroll: true });
+    }
+
     function renderSavedJobs(totalFormatted) {
-      document.getElementById('savedJobPanel').hidden = state.jobs.length === 0;
+      const hasJobs = state.jobs.length > 0;
+      document.getElementById('cartEmptyMessage').hidden = hasJobs;
+      document.getElementById('btnEmptyCart').disabled = !hasJobs;
+      document.getElementById('btnSendOrder').disabled = !hasJobs || !!state.editingJob;
+      document.getElementById('btnCopyQuote').disabled = !hasJobs || !!state.editingJob;
       document.getElementById('jobsTotal').textContent = totalFormatted;
       const list = document.getElementById('savedJobs');
-      list.replaceChildren(...state.jobs.map(({ quote, file }, index) => {
+      list.replaceChildren(...state.jobs.map((job, index) => {
+        const { quote, file } = job;
         const row = document.createElement('li');
-        row.textContent = describeJob(quote) + (file ? ` · ${file.name} ` : ' ');
+        const price = quote.pendingPrice ? 'A cotizar' : formatCLP(Math.round(quote.netSubtotal + quote.ivaAmount));
+        row.textContent = `${describeJob(quote)} · ${price}${file ? ` · ${file.name}` : ''}`;
+
+        const buttons = document.createElement('div');
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'underline';
+        edit.textContent = 'Editar';
+        edit.setAttribute('aria-label', `Editar trabajo ${index + 1}`);
+        edit.disabled = !!state.editingJob;
+        edit.addEventListener('click', () => {
+          state.draftBeforeEdit = captureDraft();
+          state.editingJob = job;
+          restoreDraft(job.draft);
+          focusEditor();
+        });
+
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'underline';
-        remove.textContent = 'Quitar';
-        remove.setAttribute('aria-label', `Quitar trabajo ${index + 1}`);
+        remove.textContent = 'Eliminar';
+        remove.setAttribute('aria-label', `Eliminar trabajo ${index + 1}`);
         remove.addEventListener('click', () => {
           state.jobs.splice(index, 1);
-          updateAll();
+          if (state.editingJob === job) finishEditing();
+          else updateAll();
         });
-        row.append(remove);
+
+        buttons.append(edit, remove);
+        row.append(buttons);
         return row;
       }));
     }
@@ -1140,7 +1232,12 @@
       document.getElementById('customDimensions').hidden = !!quote.mat.roller;
       document.getElementById('rollerFields').hidden = !quote.mat.roller;
       document.getElementById('priceDetails').hidden = quote.pendingPrice;
-      document.getElementById('paymentDetails').hidden = order.pendingPrice;
+      document.getElementById('paymentDetails').hidden = !order.jobs.length || order.pendingPrice;
+      document.getElementById('paymentNote').hidden = !order.jobs.length;
+      const addJob = document.getElementById('btnAddJob');
+      addJob.disabled = !quote.valid;
+      addJob.textContent = state.editingJob ? 'Guardar cambios' : 'Agregar al carro';
+      document.getElementById('btnCancelEdit').hidden = !state.editingJob;
       btnFitOneSqm.textContent = state.dimensionsBeforeFit ? 'Volver al tamaño anterior' : 'Ajustar a 1 m²';
       document.getElementById('summaryDimensions').textContent = `${quote.wCm} × ${quote.hCm} cm`;
       const ratioLabel = Math.abs(state.aspectRatio - 1) < 0.02 ? '1:1 (Cuadrada)' : `${state.aspectRatio.toFixed(2)}:1`;
@@ -1193,7 +1290,7 @@
         btnModeDelivery.className = 'text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all';
         btnModePickup.className = 'text-left p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all';
         deliveryFields.classList.remove('hidden');
-        summaryDeliveryRow.classList.toggle('hidden', state.jobs.length > 0);
+        summaryDeliveryRow.classList.toggle('hidden', !order.jobs.length);
         summaryDeliveryLabel.textContent = `Despacho (${quote.zone.name.split('(')[0].trim()})`;
         summaryDeliveryCost.textContent = `+${formatCLP(quote.deliveryCost)}`;
       }
@@ -1202,14 +1299,16 @@
       updateQualityIndicator(quote);
       const preview = document.getElementById('inlinePreview');
       preview.hidden = !state.showPreview;
-      if (!preview.hidden) renderPreview(quote);
+      if (!preview.hidden && quote.valid) renderPreview(quote);
 
       const totalFormatted = order.pendingPrice ? 'A cotizar' : formatCLP(order.grandTotal);
       renderSavedJobs(totalFormatted);
       headerLiveTotal.textContent = totalFormatted;
-      instantFinalPrice.textContent = totalFormatted;
+      instantFinalPrice.textContent = quote.pendingPrice
+        ? 'A cotizar' : formatCLP(Math.round(quote.netSubtotal + quote.ivaAmount));
       mobileLiveTotal.textContent = totalFormatted;
-      instantSubtext.textContent = order.jobs.length > 1 ? `${order.jobs.length} trabajos en el pedido` : quote.pendingPrice ? `${quote.mat.name} · Precio por confirmar` : `Neto ${formatCLP(quote.netSubtotal)} + IVA • ${quote.qty} unid.`;
+      instantSubtext.textContent = !quote.valid ? 'Ingresa las medidas del trabajo' : quote.pendingPrice
+        ? `${quote.mat.name} · Precio por confirmar` : `Trabajo actual · ${quote.qty} unid.`;
 
       summaryMaterialLabel.textContent = quote.mat.roller
         ? `Estructura roller (${formatCLP(quote.mat.baseNet)}) y tela montada (${quote.areaSqm.toFixed(2)} m²) · neto`
@@ -1224,7 +1323,7 @@
         summaryEyeletsRow.classList.add('hidden');
       }
 
-      const areaMinimum = quote.areaSqm < MIN_PRINT_AREA;
+      const areaMinimum = quote.valid && quote.areaSqm < MIN_PRINT_AREA;
       document.getElementById('minimumMessage').textContent = areaMinimum
         ? 'Se cobra un mínimo de 0,5 m² por unidad. Las medidas de impresión se mantienen.'
         : 'Mínimo de producción aplicado.';
@@ -1236,7 +1335,7 @@
 
       summaryNetSubtotal.textContent = formatCLP(quote.netSubtotal);
       summaryIva.textContent = formatCLP(quote.ivaAmount);
-      summaryTotal.textContent = formatCLP(Math.round(quote.netSubtotal + quote.ivaAmount + (state.jobs.length ? 0 : quote.deliveryCost)));
+      summaryTotal.textContent = formatCLP(Math.round(quote.netSubtotal + quote.ivaAmount));
 
       if (state.payMode === '50') {
         btnPay50.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold border border-emerald-400 bg-emerald-500/20 text-emerald-200 transition-colors';
@@ -1289,6 +1388,7 @@
     }
 
     function openOrderModal() {
+      if (!state.jobs.length || state.editingJob) return;
       if (state.deliveryMode === 'delivery' && !inputAddress.value.trim()) {
         showToast('Ingresa la dirección de entrega para continuar.');
         inputAddress.focus();
@@ -1383,8 +1483,8 @@
     btnLoadSample.addEventListener('click', () => createSampleImage(true));
 
     inputWidth.addEventListener('input', () => {
-      const val = parseFloat(inputWidth.value);
-      if (!isNaN(val) && val > 0) {
+      const val = Number(inputWidth.value);
+      if (Number.isFinite(val) && val >= 0) {
         state.widthCm = val;
         if (state.lockRatio) {
           state.heightCm = Number((val / state.aspectRatio).toFixed(1));
@@ -1395,8 +1495,8 @@
     });
 
     inputHeight.addEventListener('input', () => {
-      const val = parseFloat(inputHeight.value);
-      if (!isNaN(val) && val > 0) {
+      const val = Number(inputHeight.value);
+      if (Number.isFinite(val) && val >= 0) {
         state.heightCm = val;
         if (state.lockRatio) {
           state.widthCm = Number((val * state.aspectRatio).toFixed(1));
@@ -1466,17 +1566,39 @@
     btnPay100.addEventListener('click', () => { state.payMode = '100'; updateAll(); });
 
     document.getElementById('btnAddJob').addEventListener('click', () => {
-      state.jobs.push({ quote: calculateQuote(), file: state.originalFile });
-      state.selectedMaterialId = 'lienzo_pvc';
-      state.qty = 1;
-      state.rollerHeightCm = 200;
-      state.eyeletsEnabled = false;
-      inputQty.value = 1;
-      fileInput.value = '';
-      createSampleImage();
-      window.scrollTo({ top: 0 });
-      dropzone.focus({ preventScroll: true });
-      showToast('Trabajo guardado. Configura el siguiente.');
+      const quote = calculateQuote();
+      if (!quote.valid) return;
+      const job = { quote, file: state.originalFile, draft: captureDraft() };
+      if (state.editingJob) {
+        Object.assign(state.editingJob, job);
+        finishEditing();
+        showToast('Cambios guardados en el carro.');
+      } else {
+        state.jobs.push(job);
+        resetDraft();
+        showToast('Trabajo agregado al carro.');
+      }
+      document.getElementById('cartTitle').focus();
+    });
+    document.getElementById('btnClearJob').addEventListener('click', () => {
+      if (state.jobs.length && !window.confirm('¿Quieres vaciar el carro y comenzar de cero?')) return;
+      state.jobs.length = 0;
+      state.editingJob = null;
+      state.draftBeforeEdit = null;
+      state.payMode = '100';
+      state.deliveryMode = 'pickup';
+      state.selectedZoneId = 'chiguayante';
+      for (const field of [inputClientName, inputClientPhone, inputClientEmail, inputAddress, inputAddressRef]) {
+        field.value = '';
+      }
+      resetDraft();
+      focusEditor();
+    });
+    document.getElementById('btnCancelEdit').addEventListener('click', finishEditing);
+    document.getElementById('btnEmptyCart').addEventListener('click', () => {
+      state.jobs.length = 0;
+      if (state.editingJob) finishEditing();
+      else updateAll();
     });
 
     inputQty.addEventListener('input', () => {
@@ -1489,7 +1611,11 @@
 
     document.getElementById('btnCopyQuote').addEventListener('click', () => copyText(buildQuoteText()));
     document.getElementById('btnSendOrder').addEventListener('click', openOrderModal);
-    document.getElementById('btnMobileSend').addEventListener('click', openOrderModal);
+    document.getElementById('btnMobileSend').addEventListener('click', () => {
+      const title = document.getElementById('cartTitle');
+      title.scrollIntoView({ block: 'start' });
+      title.focus({ preventScroll: true });
+    });
     document.getElementById('btnCloseOrder').addEventListener('click', () => orderModal.classList.add('hidden'));
     document.getElementById('btnCopyOrderModal').addEventListener('click', () => copyText(buildQuoteText()));
 
@@ -1584,7 +1710,10 @@
     });
 
     createSampleImage();
-    window.addEventListener('resize', () => renderPreview(calculateQuote()));
+    window.addEventListener('resize', () => {
+      const quote = calculateQuote();
+      if (state.showPreview && quote.valid) renderPreview(quote);
+    });
   </script>
 </body>
 </html>
