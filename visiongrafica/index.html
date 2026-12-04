@@ -87,6 +87,7 @@
     #btnMobileSend { padding: .75rem 1rem; font-size: .875rem; }
     #orderModal > div, #settingsModal > div { max-height: 90dvh; overflow: auto; }
     .customer-fields, #billingFields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .customer-fields input, #billingFields input { font-size: 1rem; }
     #billingFields[hidden] { display: none; }
     @media (min-width: 640px) {
       .customer-fields, #billingFields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -377,7 +378,7 @@
 
         <!-- Step 5: Delivery & Contact Info -->
         <div class="vg-delivery bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-          <h2 class="text-sm font-bold text-slate-900">Entrega y contacto</h2>
+          <h2 class="text-sm font-bold text-slate-900">Entrega</h2>
 
           <!-- Pickup vs Delivery -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -420,60 +421,6 @@
             </div>
           </div>
 
-          <!-- Client Contact Fields -->
-          <div class="customer-fields">
-            <div>
-              <label for="inputClientName" class="block text-xs font-medium text-slate-600 mb-1">Tu nombre</label>
-              <input id="inputClientName" type="text" placeholder="Ej: Camila Rojas"
-                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
-            </div>
-            <div>
-              <label for="inputClientPhone" class="block text-xs font-medium text-slate-600 mb-1">WhatsApp / Teléfono</label>
-              <input id="inputClientPhone" type="tel" placeholder="+56 9 1234 5678"
-                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
-            </div>
-            <div class="customer-email">
-              <label for="inputClientEmail" class="block text-xs font-medium text-slate-600 mb-1">Correo para el comprobante (obligatorio)</label>
-              <input id="inputClientEmail" type="email" required autocomplete="email" placeholder="cliente@correo.cl"
-                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
-            </div>
-          </div>
-          <label class="flex items-center gap-2 font-semibold text-slate-800">
-            <input id="wantInvoice" type="checkbox" aria-controls="billingFields" />
-            Necesito factura
-          </label>
-          <div id="billingFields" hidden>
-            <div>
-              <label for="billing-rut" class="block text-sm font-medium text-slate-700 mb-1">RUT de facturación</label>
-              <input id="billing-rut" type="text" data-billing="RUT de facturación" maxlength="150" placeholder="Ej: 76.123.456-7"
-                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
-            </div>
-            <div>
-              <label for="billing-name" class="block text-sm font-medium text-slate-700 mb-1">Razón social</label>
-              <input id="billing-name" type="text" data-billing="Razón social" maxlength="150" placeholder=""
-                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
-            </div>
-            <div>
-              <label for="billing-activity" class="block text-sm font-medium text-slate-700 mb-1">Giro</label>
-              <input id="billing-activity" type="text" data-billing="Giro" maxlength="150" placeholder=""
-                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
-            </div>
-            <div class="billing-address">
-              <label for="billing-address" class="block text-sm font-medium text-slate-700 mb-1">Dirección tributaria</label>
-              <input id="billing-address" type="text" data-billing="Dirección tributaria" maxlength="150" placeholder=""
-                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
-            </div>
-            <div>
-              <label for="billing-district" class="block text-sm font-medium text-slate-700 mb-1">Comuna</label>
-              <input id="billing-district" type="text" data-billing="Comuna" maxlength="150" placeholder=""
-                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
-            </div>
-            <div>
-              <label for="billing-city" class="block text-sm font-medium text-slate-700 mb-1">Ciudad</label>
-              <input id="billing-city" type="text" data-billing="Ciudad" maxlength="150" placeholder=""
-                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
-            </div>
-          </div>
         </div>
 
         <!-- Step 6: Detailed Summary, Deposit & Submit -->
@@ -656,6 +603,62 @@
           <ul id="orderDimensions"></ul>
         </section>
         <dl id="orderDetails" class="rounded-xl bg-slate-50 p-3 space-y-2 text-sm text-slate-800"></dl>
+        <section aria-labelledby="checkoutContactTitle" class="rounded-xl border border-slate-200 p-3 space-y-3">
+          <h4 id="checkoutContactTitle" class="font-bold text-slate-900">Datos del cliente</h4>
+          <div class="customer-fields">
+            <div>
+              <label for="inputClientName" class="block text-xs font-medium text-slate-600 mb-1">Tu nombre</label>
+              <input id="inputClientName" type="text" autocomplete="name" placeholder="Ej: Camila Rojas"
+                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+            <div>
+              <label for="inputClientPhone" class="block text-xs font-medium text-slate-600 mb-1">WhatsApp / Teléfono</label>
+              <input id="inputClientPhone" type="tel" autocomplete="tel" placeholder="+56 9 1234 5678"
+                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+            <div class="customer-email">
+              <label for="inputClientEmail" class="block text-xs font-medium text-slate-600 mb-1">Correo para el comprobante (obligatorio)</label>
+              <input id="inputClientEmail" type="email" required autocomplete="email" placeholder="cliente@correo.cl"
+                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2 font-semibold text-slate-800">
+            <input id="wantInvoice" type="checkbox" aria-controls="billingFields" />
+            Necesito factura
+          </label>
+          <div id="billingFields" hidden>
+            <div>
+              <label for="billing-rut" class="block text-sm font-medium text-slate-700 mb-1">RUT de facturación</label>
+              <input id="billing-rut" type="text" data-billing="RUT de facturación" maxlength="150" placeholder="Ej: 76.123.456-7"
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="billing-name" class="block text-sm font-medium text-slate-700 mb-1">Razón social</label>
+              <input id="billing-name" type="text" data-billing="Razón social" maxlength="150" placeholder=""
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="billing-activity" class="block text-sm font-medium text-slate-700 mb-1">Giro</label>
+              <input id="billing-activity" type="text" data-billing="Giro" maxlength="150" placeholder=""
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div class="billing-address">
+              <label for="billing-address" class="block text-sm font-medium text-slate-700 mb-1">Dirección tributaria</label>
+              <input id="billing-address" type="text" data-billing="Dirección tributaria" maxlength="150" placeholder=""
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="billing-district" class="block text-sm font-medium text-slate-700 mb-1">Comuna</label>
+              <input id="billing-district" type="text" data-billing="Comuna" maxlength="150" placeholder=""
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="billing-city" class="block text-sm font-medium text-slate-700 mb-1">Ciudad</label>
+              <input id="billing-city" type="text" data-billing="Ciudad" maxlength="150" placeholder=""
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+          </div>
+        </section>
         <div id="originalFileBadge" class="text-xs bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl p-3"></div>
         <div id="testSendPanel" hidden class="rounded-xl border border-indigo-200 p-3 space-y-2">
           <label for="testSendToken" class="block text-sm font-semibold">Código privado de prueba</label>
@@ -1637,10 +1640,12 @@
     }
 
     btnPayOrder.addEventListener('click', async () => {
+      if (!validateCheckoutContact()) return;
       if (webpayEndpoint) {
         await startWebpay();
         return;
       }
+      syncTestOrderSignature(getOrder().jobs);
       if (testSendPanel.hidden) {
         testSendPanel.hidden = false;
         testSendToken.focus();
@@ -1733,7 +1738,7 @@
       }
     });
 
-    function renderOrderSummary(order, email) {
+    function renderOrderSummary(order) {
       const jobs = order.jobs.map(({ quote, file }) => {
         const item = document.createElement('li');
         const product = document.createElement('p');
@@ -1761,10 +1766,6 @@
 
       const delivery = calculateQuote();
       const fields = [
-        ['Cliente', inputClientName.value.trim()],
-        ['Teléfono', inputClientPhone.value.trim()],
-        ['Correo', email],
-        ...(wantInvoice.checked ? [['Documento', 'Factura solicitada'], ...invoiceDetails()] : []),
         ['Entrega', state.deliveryMode === 'pickup' ? 'Retiro en Los Castaños 356, Chiguayante' : `${inputAddress.value.trim()}, ${delivery.zone.name}${inputAddressRef.value.trim() ? ' · ' + inputAddressRef.value.trim() : ''}`],
         ['Reparto', formatCLP(delivery.deliveryCost)],
         ...(!order.pendingPrice ? [['Neto impresión', displayTax(order).net], ['IVA impresión (19%)', displayTax(order).iva]] : []),
@@ -1787,16 +1788,25 @@
       document.getElementById('orderDetails').replaceChildren(...details);
     }
 
-    function openOrderModal() {
-      if (!state.jobs.length || state.editingJob) return;
+    function validateCheckoutContact() {
       const email = inputClientEmail.value.trim();
       inputClientEmail.setCustomValidity(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
         ? '' : 'Ingresa un correo válido para el comprobante.');
-      if (!inputClientEmail.reportValidity()) {
-        inputClientEmail.focus();
-        return;
+      return inputClientEmail.reportValidity() && billingInputs.every(input => input.reportValidity());
+    }
+
+    function syncTestOrderSignature(jobs) {
+      const filesSignature = jobs.map(({ file }) => file ? [file.name, file.size, file.lastModified] : null);
+      const signature = JSON.stringify([buildTestEmail(), filesSignature]);
+      if (testOrderSignature !== signature) {
+        testOrderSignature = signature;
+        testAttemptId = null;
+        testEmailSent = false;
       }
-      if (wantInvoice.checked && billingInputs.some(input => !input.reportValidity())) return;
+    }
+
+    function openOrderModal() {
+      if (!state.jobs.length || state.editingJob) return;
       if (state.deliveryMode === 'delivery' && !inputAddress.value.trim()) {
         showToast('Ingresa la dirección de entrega para continuar.');
         inputAddress.focus();
@@ -1805,14 +1815,8 @@
       const text = buildOrderText();
       const order = getOrder();
       const { jobs } = order;
-      renderOrderSummary(order, email);
-      const filesSignature = jobs.map(({ file }) => file ? [file.name, file.size, file.lastModified] : null);
-      const signature = JSON.stringify([buildTestEmail(), filesSignature]);
-      if (testOrderSignature !== signature) {
-        testOrderSignature = signature;
-        testAttemptId = null;
-        testEmailSent = false;
-      }
+      renderOrderSummary(order);
+      syncTestOrderSignature(jobs);
       const files = jobs.map(job => job.file).filter(Boolean);
       const canShareFiles = files.length > 0 && navigator.share && navigator.canShare?.({ files, text });
       btnShareDesign.hidden = testMode || !canShareFiles;
