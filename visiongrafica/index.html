@@ -1489,10 +1489,6 @@
     let testEmailSent = false;
 
     btnPayOrder.addEventListener('click', async () => {
-      if (inputClientEmail.value.trim().toLowerCase() !== 'visiongrafic@gmail.com') {
-        shareStatus.textContent = 'Para recibir ambos correos de prueba, usa visiongrafic@gmail.com como correo del cliente.';
-        return;
-      }
       if (testSendPanel.hidden) {
         testSendPanel.hidden = false;
         testSendToken.focus();
@@ -1672,7 +1668,7 @@
       btnPayOrder.disabled = testEmailSent || order.pendingPrice;
       shareStatus.textContent = order.pendingPrice ? 'Confirma el precio del pedido antes de simular el pago.' : '';
       originalFileBadge.hidden = false;
-      originalFileBadge.textContent = 'Pago simulado. Los correos de prueba se envían solo a visiongrafic@gmail.com.';
+      originalFileBadge.textContent = 'Pago simulado. El pedido se envía al taller y el comprobante al correo indicado, según el remitente habilitado.';
 
       orderModal.classList.remove('hidden');
       document.getElementById('btnCloseOrder').focus();
