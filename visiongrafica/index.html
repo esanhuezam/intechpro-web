@@ -287,6 +287,18 @@
                 <input id="imageScalePercent" type="number" min="1" step="any" value="100" inputmode="decimal"
                   aria-describedby="originalSizeInfo" class="w-20 rounded-l-lg bg-transparent pl-3 text-right focus:outline-none" />
                 <span aria-hidden="true" class="pl-1 pr-3 font-semibold text-slate-700">%</span>
+                <button id="btnScaleDown" type="button" aria-label="Bajar escala en 5 puntos porcentuales"
+                  class="grid h-11 w-11 place-items-center border-l border-slate-300 text-indigo-800 hover:bg-indigo-100">
+                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <button id="btnScaleUp" type="button" aria-label="Subir escala en 5 puntos porcentuales"
+                  class="grid h-11 w-11 place-items-center rounded-r-lg border-l border-slate-300 text-indigo-800 hover:bg-indigo-100">
+                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m6 15 6-6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
               </div>
               <button id="btnApplyScale" type="button" class="rounded-lg border border-indigo-300 px-3 py-2 text-sm font-semibold text-indigo-800">Aplicar</button>
               <button id="btnOriginalSize" type="button" class="rounded-lg px-2 py-2 text-sm font-semibold text-indigo-800 underline">Tamaño original</button>
@@ -1897,6 +1909,13 @@
 
     document.getElementById('btnApplyScale').addEventListener('click', () => applyImageSize(imageScalePercent.valueAsNumber));
     document.getElementById('btnOriginalSize').addEventListener('click', () => applyImageSize(100));
+    function stepImageScale(delta) {
+      const value = imageScalePercent.valueAsNumber;
+      const current = Number.isFinite(value) && value >= 1 ? value : 100;
+      applyImageSize(Math.max(1, Number((current + delta).toFixed(2))));
+    }
+    document.getElementById('btnScaleDown').addEventListener('click', () => stepImageScale(-5));
+    document.getElementById('btnScaleUp').addEventListener('click', () => stepImageScale(5));
     imageScalePercent.addEventListener('keydown', event => {
       if (event.key !== 'Enter') return;
       event.preventDefault();
