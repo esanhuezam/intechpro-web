@@ -111,6 +111,16 @@
     .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(0,212,170,0.5)}
 
     /* HERO SECTION */
+    .vision-access{max-width:1200px;margin:1rem auto 0;padding:0 2rem}
+    .vision-access a{
+      display:flex;align-items:center;gap:.7rem;min-height:3rem;width:fit-content;
+      padding:.4rem .85rem;color:var(--text);background:var(--bg2);
+      border:1px solid var(--border-accent);border-radius:8px;text-decoration:none
+    }
+    .vision-access a:hover,.vision-access a:focus-visible{border-color:var(--accent);text-decoration:underline}
+    .vision-access img{flex:none}
+    .vision-access span{font-size:.9rem;line-height:1.35}
+    @media(max-width:900px){.vision-access{padding:0 1.5rem}}
     .hero{padding:4rem 2rem;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 0.9fr;gap:3rem;align-items:center}
 
     .boceto-hero-logo{
@@ -885,6 +895,13 @@
   </div>
   <a href="#contacto" class="btn-primary">Contacto</a>
 </nav>
+
+<div class="vision-access">
+  <a href="/visiongrafica/">
+    <img src="/visiongrafica/favicon.svg" width="32" height="32" alt="">
+    <span><strong>Visión Gráfica</strong> · Cotizador online</span>
+  </a>
+</div>
 
 <section class="hero">
   <div>
