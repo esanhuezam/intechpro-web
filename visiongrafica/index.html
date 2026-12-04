@@ -85,6 +85,12 @@
     #dropzone:focus-visible { outline: 3px solid #7950cb; outline-offset: 2px; }
     #btnMobileSend { padding: .75rem 1rem; font-size: .875rem; }
     #orderModal > div, #settingsModal > div { max-height: 90dvh; overflow: auto; }
+    .customer-fields, #billingFields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    #billingFields[hidden] { display: none; }
+    @media (min-width: 640px) {
+      .customer-fields, #billingFields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .customer-email, .billing-address { grid-column: 1 / -1; }
+    }
     #orderSummary { overflow-wrap: anywhere; }
     #orderDimensions li { padding: .65rem 0; border-bottom: 1px solid #e2e8f0; }
     #orderDimensions li:last-child { border-bottom: 0; }
@@ -387,7 +393,7 @@
           </div>
 
           <!-- Client Contact Fields -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="customer-fields">
             <div>
               <label for="inputClientName" class="block text-xs font-medium text-slate-600 mb-1">Tu nombre</label>
               <input id="inputClientName" type="text" placeholder="Ej: Camila Rojas"
@@ -398,10 +404,46 @@
               <input id="inputClientPhone" type="tel" placeholder="+56 9 1234 5678"
                 class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
             </div>
-            <div>
+            <div class="customer-email">
               <label for="inputClientEmail" class="block text-xs font-medium text-slate-600 mb-1">Correo para el comprobante (obligatorio)</label>
               <input id="inputClientEmail" type="email" required autocomplete="email" placeholder="cliente@correo.cl"
                 class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2 font-semibold text-slate-800">
+            <input id="wantInvoice" type="checkbox" aria-controls="billingFields" />
+            Necesito factura
+          </label>
+          <div id="billingFields" hidden>
+            <div>
+              <label for="billing-rut" class="block text-sm font-medium text-slate-700 mb-1">RUT de facturación</label>
+              <input id="billing-rut" type="text" data-billing="RUT de facturación" maxlength="150" placeholder="Ej: 76.123.456-7"
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="billing-name" class="block text-sm font-medium text-slate-700 mb-1">Razón social</label>
+              <input id="billing-name" type="text" data-billing="Razón social" maxlength="150" placeholder=""
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="billing-activity" class="block text-sm font-medium text-slate-700 mb-1">Giro</label>
+              <input id="billing-activity" type="text" data-billing="Giro" maxlength="150" placeholder=""
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div class="billing-address">
+              <label for="billing-address" class="block text-sm font-medium text-slate-700 mb-1">Dirección tributaria</label>
+              <input id="billing-address" type="text" data-billing="Dirección tributaria" maxlength="150" placeholder=""
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="billing-district" class="block text-sm font-medium text-slate-700 mb-1">Comuna</label>
+              <input id="billing-district" type="text" data-billing="Comuna" maxlength="150" placeholder=""
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="billing-city" class="block text-sm font-medium text-slate-700 mb-1">Ciudad</label>
+              <input id="billing-city" type="text" data-billing="Ciudad" maxlength="150" placeholder=""
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
             </div>
           </div>
         </div>
@@ -463,7 +505,7 @@
           </div>
 
           <!-- Payment Mode (50% Deposit vs 100%) -->
-          <p id="paymentNote" hidden class="text-sm text-slate-300">Compra en línea pendiente de activación.</p>
+          <p id="paymentNote" hidden class="text-sm text-slate-300">Pago simulado durante las pruebas.</p>
           <div id="paymentDetails" class="bg-slate-800/90 rounded-xl p-3 space-y-2 border border-slate-700">
             <p class="text-xs font-semibold text-slate-200">Modalidad de pago</p>
             <div class="grid grid-cols-2 gap-2">
@@ -492,7 +534,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
-              <span>Pagar</span>
+              <span>Ir al pago</span>
             </button>
           </div>
         </div>
@@ -585,18 +627,13 @@
           <label for="testSendToken" class="block text-sm font-semibold">Código privado de prueba</label>
           <input id="testSendToken" type="password" autocomplete="off"
             class="w-full rounded-lg border border-slate-300 px-3 py-2" />
-          <button id="btnSendTestEmail" type="button"
-            class="w-full rounded-xl bg-indigo-600 px-3 py-2.5 font-bold text-white">Pagar (prueba)</button>
         </div>
         <button id="btnDownloadTestEmail" type="button" hidden
           class="w-full py-2.5 px-3 bg-indigo-600 text-white font-bold rounded-xl">
           Descargar correo de prueba con adjuntos
         </button>
         <p id="shareStatus" role="status" class="text-sm text-slate-600"></p>
-        <p id="orderPendingNotice" hidden class="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-sm text-indigo-900">
-          Pago en línea pendiente de activación.
-        </p>
-        <button id="btnPayOrder" type="button" disabled
+        <button id="btnPayOrder" type="button"
           class="w-full rounded-xl bg-emerald-500 px-3 py-2.5 font-bold text-slate-950">
           Pagar
         </button>
@@ -737,6 +774,24 @@
     const inputClientName = document.getElementById('inputClientName');
     const inputClientPhone = document.getElementById('inputClientPhone');
     const inputClientEmail = document.getElementById('inputClientEmail');
+    const wantInvoice = document.getElementById('wantInvoice');
+    const billingFields = document.getElementById('billingFields');
+    const billingInputs = Array.from(billingFields.querySelectorAll('[data-billing]'));
+
+    function updateInvoiceFields() {
+      billingFields.hidden = !wantInvoice.checked;
+      for (const input of billingInputs) {
+        input.required = wantInvoice.checked;
+        input.disabled = !wantInvoice.checked;
+      }
+    }
+
+    function invoiceDetails() {
+      return wantInvoice.checked ? billingInputs.map(input => [input.dataset.billing, input.value.trim()]) : [];
+    }
+
+    wantInvoice.addEventListener('change', updateInvoiceFields);
+    updateInvoiceFields();
 
     const inputQty = document.getElementById('inputQty');
     const summaryMaterialLabel = document.getElementById('summaryMaterialLabel');
@@ -1253,9 +1308,7 @@
       document.getElementById('paymentDetails').hidden = !order.jobs.length || order.pendingPrice;
       const paymentNote = document.getElementById('paymentNote');
       paymentNote.hidden = !order.jobs.length;
-      paymentNote.textContent = testMode
-        ? 'Modo de prueba · Pago simulado'
-        : 'Compra en línea pendiente de activación.';
+      paymentNote.textContent = 'Pago simulado durante las pruebas.';
       const addJob = document.getElementById('btnAddJob');
       addJob.disabled = !quote.valid;
       addJob.textContent = state.editingJob ? 'Guardar cambios' : 'Agregar al carro';
@@ -1391,6 +1444,8 @@
         'PEDIDO — VISIÓN GRÁFICA (Chiguayante)',
         '=====================================',
         `Cliente: ${name} | Tel: ${phone} | Email: ${email}`,
+        wantInvoice.checked ? 'Solicita factura' : null,
+        ...invoiceDetails().map(([label, value]) => `${label}: ${value}`),
         ...order.jobs.flatMap(({ quote, file }, index) => [
           '',
           `Trabajo ${index + 1} · ${describeJob(quote)}`,
@@ -1426,13 +1481,23 @@
       ].join('\n');
     }
 
-    const btnSendTestEmail = document.getElementById('btnSendTestEmail');
+    const btnPayOrder = document.getElementById('btnPayOrder');
+    const testSendPanel = document.getElementById('testSendPanel');
     const testSendToken = document.getElementById('testSendToken');
     let testAttemptId = null;
     let testOrderSignature = null;
     let testEmailSent = false;
 
-    btnSendTestEmail.addEventListener('click', async () => {
+    btnPayOrder.addEventListener('click', async () => {
+      if (inputClientEmail.value.trim().toLowerCase() !== 'visiongrafic@gmail.com') {
+        shareStatus.textContent = 'Para recibir ambos correos de prueba, usa visiongrafic@gmail.com como correo del cliente.';
+        return;
+      }
+      if (testSendPanel.hidden) {
+        testSendPanel.hidden = false;
+        testSendToken.focus();
+        return;
+      }
       const token = testSendToken.value.trim();
       const files = getOrder().jobs.map(job => job.file).filter(Boolean);
       if (!token || !files.length) {
@@ -1443,9 +1508,11 @@
       const form = new FormData();
       form.set('id', testAttemptId ??= crypto.randomUUID());
       form.set('summary', buildTestEmail());
+      form.set('customerEmail', inputClientEmail.value.trim().toLowerCase());
+      form.set('amount', String(getOrder().payNow));
       for (const file of files) form.append('files', file, file.name);
-      btnSendTestEmail.disabled = true;
-      shareStatus.textContent = 'Enviando el correo PRUEBA…';
+      btnPayOrder.disabled = true;
+      shareStatus.textContent = 'Enviando el pedido y el comprobante de prueba…';
       try {
         const response = await fetch('https://visiongrafica-pedidos.contacto-c88.workers.dev/prueba', {
           method: 'POST',
@@ -1456,11 +1523,13 @@
         if (!response.ok) throw new Error(result.error || 'No se pudo enviar la prueba.');
         testEmailSent = true;
         testSendToken.value = '';
-        shareStatus.textContent = `Resend aceptó el correo PRUEBA con ${result.attachments} adjunto(s).`;
+        shareStatus.textContent = result.receiptId
+          ? `Pedido y comprobante de prueba enviados. El correo del taller lleva ${result.attachments} adjunto(s).`
+          : `Pedido de prueba enviado con ${result.attachments} adjunto(s). Comprobante pendiente.`;
       } catch (error) {
         shareStatus.textContent = error.message;
       } finally {
-        btnSendTestEmail.disabled = testEmailSent;
+        btnPayOrder.disabled = testEmailSent;
       }
     });
 
@@ -1547,6 +1616,7 @@
         ['Cliente', inputClientName.value.trim()],
         ['Teléfono', inputClientPhone.value.trim()],
         ['Correo', email],
+        ...(wantInvoice.checked ? [['Documento', 'Factura solicitada'], ...invoiceDetails()] : []),
         ['Entrega', state.deliveryMode === 'pickup' ? 'Retiro en Los Castaños 356, Chiguayante' : `${inputAddress.value.trim()}, ${delivery.zone.name}${inputAddressRef.value.trim() ? ' · ' + inputAddressRef.value.trim() : ''}`],
         ['Reparto', formatCLP(delivery.deliveryCost)],
         ['Total con IVA', order.pendingPrice ? 'Por confirmar' : formatCLP(order.grandTotal)],
@@ -1577,6 +1647,7 @@
         inputClientEmail.focus();
         return;
       }
+      if (wantInvoice.checked && billingInputs.some(input => !input.reportValidity())) return;
       if (state.deliveryMode === 'delivery' && !inputAddress.value.trim()) {
         showToast('Ingresa la dirección de entrega para continuar.');
         inputAddress.focus();
@@ -1586,29 +1657,22 @@
       const order = getOrder();
       const { jobs } = order;
       renderOrderSummary(order, email);
-      document.getElementById('orderModalTitle').textContent = testMode ? 'Resumen del pedido · Prueba' : 'Resumen del pedido';
-      document.getElementById('orderPendingNotice').hidden = testMode;
-      document.getElementById('btnPayOrder').hidden = testMode;
-      if (testMode) {
-        const filesSignature = jobs.map(({ file }) => file ? [file.name, file.size, file.lastModified] : null);
-        const signature = JSON.stringify([buildTestEmail(), filesSignature]);
-        if (testOrderSignature !== signature) {
-          testOrderSignature = signature;
-          testAttemptId = null;
-          testEmailSent = false;
-        }
+      const filesSignature = jobs.map(({ file }) => file ? [file.name, file.size, file.lastModified] : null);
+      const signature = JSON.stringify([buildTestEmail(), filesSignature]);
+      if (testOrderSignature !== signature) {
+        testOrderSignature = signature;
+        testAttemptId = null;
+        testEmailSent = false;
       }
       const files = jobs.map(job => job.file).filter(Boolean);
       const canShareFiles = files.length > 0 && navigator.share && navigator.canShare?.({ files, text });
       btnShareDesign.hidden = testMode || !canShareFiles;
       btnDownloadTestEmail.hidden = !testMode;
-      document.getElementById('testSendPanel').hidden = !testMode;
-      btnSendTestEmail.disabled = testEmailSent || order.pendingPrice;
-      shareStatus.textContent = testMode && order.pendingPrice ? 'Confirma el precio del pedido antes de simular el pago.' : '';
-      originalFileBadge.hidden = !testMode;
-      originalFileBadge.textContent = testMode
-        ? `Prueba con ${files.length} archivo(s) adjunto(s). El envío va a visiongrafic@gmail.com y el pago es simulado.`
-        : '';
+      testSendPanel.hidden = !testMode || testEmailSent;
+      btnPayOrder.disabled = testEmailSent || order.pendingPrice;
+      shareStatus.textContent = order.pendingPrice ? 'Confirma el precio del pedido antes de simular el pago.' : '';
+      originalFileBadge.hidden = false;
+      originalFileBadge.textContent = 'Pago simulado. Los correos de prueba se envían solo a visiongrafic@gmail.com.';
 
       orderModal.classList.remove('hidden');
       document.getElementById('btnCloseOrder').focus();
@@ -1763,6 +1827,9 @@
       for (const field of [inputClientName, inputClientPhone, inputClientEmail, inputAddress, inputAddressRef]) {
         field.value = '';
       }
+      wantInvoice.checked = false;
+      for (const input of billingInputs) input.value = '';
+      updateInvoiceFields();
       resetDraft();
       focusEditor();
     });
