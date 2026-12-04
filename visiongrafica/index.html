@@ -575,10 +575,6 @@
           <ul id="orderDimensions" class="job-list font-bold text-slate-900"></ul>
         </div>
         <div id="originalFileBadge" class="text-xs bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl p-3"></div>
-        <button id="btnShareDesign" type="button" hidden
-          class="w-full py-2.5 px-3 bg-emerald-500 text-slate-950 font-bold rounded-xl">
-          Compartir diseño y cotización
-        </button>
         <div id="testSendPanel" hidden class="rounded-xl border border-indigo-200 p-3 space-y-2">
           <label for="testSendToken" class="block text-sm font-semibold">Código privado de prueba</label>
           <input id="testSendToken" type="password" autocomplete="off"
@@ -597,11 +593,22 @@
             class="w-full py-2.5 px-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl text-center transition-colors">
             Enviar pedido por WhatsApp
           </a>
-          <a id="btnMailtoOrder" href="#"
+          <button id="btnMailtoOrder" type="button" aria-expanded="false" aria-controls="orderEmailOptions"
             class="w-full py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl text-center transition-colors">
             Enviar pedido por correo
-          </a>
+          </button>
         </div>
+        <div id="orderEmailOptions" hidden class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 space-y-2">
+          <p class="text-sm text-slate-800">Envía el resumen y los archivos originales a <strong id="orderEmailRecipient"></strong>.</p>
+          <div class="flex flex-wrap gap-3 text-sm font-semibold text-indigo-700">
+            <a id="orderEmailApp" class="underline" href="#">Abrir mi aplicación de correo</a>
+            <a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" class="underline">Abrir Gmail en el navegador</a>
+          </div>
+          <p class="text-xs text-slate-600">Si usas Gmail en el navegador, copia el texto del pedido, pégalo en un mensaje nuevo y adjunta los diseños.</p>
+        </div>
+        <button id="btnShareDesign" type="button" hidden class="px-2 py-2 text-sm font-medium text-slate-600 underline">
+          Compartir
+        </button>
         <button id="btnCopyOrderModal" type="button"
           class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl transition-colors">
           Copiar texto del pedido
@@ -774,6 +781,13 @@
     const testMode = new URLSearchParams(location.search).get('simular') === '1';
     const btnDownloadTestEmail = document.getElementById('btnDownloadTestEmail');
     const btnMailtoOrder = document.getElementById('btnMailtoOrder');
+    const orderEmailOptions = document.getElementById('orderEmailOptions');
+
+    btnMailtoOrder.addEventListener('click', () => {
+      orderEmailOptions.hidden = !orderEmailOptions.hidden;
+      btnMailtoOrder.setAttribute('aria-expanded', String(!orderEmailOptions.hidden));
+      if (!orderEmailOptions.hidden) orderEmailOptions.scrollIntoView({ block: 'nearest' });
+    });
     const btnWhatsappOrder = document.getElementById('btnWhatsappOrder');
     const footerEmailLink = document.getElementById('footerEmailLink');
     const footerWhatsappLink = document.getElementById('footerWhatsappLink');
@@ -1557,16 +1571,18 @@
       btnSendTestEmail.disabled = testEmailSent;
       btnWhatsappOrder.hidden = testMode;
       btnMailtoOrder.hidden = testMode;
+      orderEmailOptions.hidden = true;
+      btnMailtoOrder.setAttribute('aria-expanded', 'false');
       shareStatus.textContent = '';
+      originalFileBadge.hidden = !testMode;
       originalFileBadge.textContent = testMode
         ? `Prueba con ${files.length} archivo(s) adjunto(s). El envío va a visiongrafic@gmail.com y el pago es simulado.`
-        : canShareFiles
-        ? `Comparte los archivos y el resumen por WhatsApp (+${state.config.shopWhatsapp}) o correo (${state.config.shopEmail}).`
-        : 'Abre WhatsApp o correo con el resumen y adjunta los diseños antes de enviar.';
+        : '';
 
       const subject = encodeURIComponent(`Nuevo pedido Visión Gráfica — ${inputClientName.value.trim() || state.fileName}`);
       const body = encodeURIComponent(text);
-      btnMailtoOrder.href = `mailto:${state.config.shopEmail}?subject=${subject}&body=${body}`;
+      document.getElementById('orderEmailRecipient').textContent = state.config.shopEmail;
+      document.getElementById('orderEmailApp').href = `mailto:${state.config.shopEmail}?subject=${subject}&body=${body}`;
       btnWhatsappOrder.href = `https://wa.me/${state.config.shopWhatsapp}?text=${body}`;
       orderModal.classList.remove('hidden');
     }
