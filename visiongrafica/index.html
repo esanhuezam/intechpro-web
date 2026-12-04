@@ -164,10 +164,6 @@
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
     <div class="vg-intro">
       <h1>Cotiza tu impresión</h1>
-      <a id="webpayPreviewLink" href="https://visiongrafica-webpay-prueba.computrabajo-bot.workers.dev/?webpay=prueba"
-        class="mt-2 inline-block text-xs font-semibold text-indigo-700 underline underline-offset-2">
-        Probar Webpay · acceso privado
-      </a>
     </div>
     <div class="vg-layout">
 
@@ -825,6 +821,12 @@
     const btnShareDesign = document.getElementById('btnShareDesign');
     const shareStatus = document.getElementById('shareStatus');
     const testMode = new URLSearchParams(location.search).get('simular') === '1';
+    const webpayLocal = (location.hostname === '127.0.0.1'
+      || document.querySelector('meta[name="visiongrafica-webpay-preview"]'))
+      && new URLSearchParams(location.search).get('webpay') === 'prueba';
+    const webpayEndpoint = location.origin === 'https://www.intechpro.cl'
+      ? 'https://visiongrafica-webpay-prueba.computrabajo-bot.workers.dev/webpay/iniciar'
+      : webpayLocal ? '/webpay/iniciar' : null;
     const btnDownloadTestEmail = document.getElementById('btnDownloadTestEmail');
     const footerEmailLink = document.getElementById('footerEmailLink');
     const footerWhatsappLink = document.getElementById('footerWhatsappLink');
@@ -1492,7 +1494,53 @@
     let testOrderSignature = null;
     let testEmailSent = false;
 
+    async function startWebpay() {
+      const order = getOrder();
+      const form = new FormData();
+      form.set('order', JSON.stringify({
+        email: inputClientEmail.value.trim(),
+        displayedAmount: order.payNow,
+        zone: state.deliveryMode === 'pickup' ? 'pickup' : state.selectedZoneId,
+        payMode: state.payMode,
+        summary: buildOrderText(),
+        jobs: order.jobs.map(({ quote, draft }) => ({
+          material: quote.mat.id, width: quote.wCm, height: quote.hCm, qty: quote.qty,
+          eyeletSpacing: quote.eyelets.length ? draft.eyeletSpacing : null,
+          eyeletPlacement: draft.eyeletPlacement
+        }))
+      }));
+      for (const { file } of order.jobs) if (file) form.append('files', file, file.name);
+      btnPayOrder.disabled = true;
+      shareStatus.textContent = 'Preparando el pago de prueba en Webpay…';
+      try {
+        const response = await fetch(webpayEndpoint, { method: 'POST', body: form });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        const target = new URL(result.url);
+        if (target.origin !== 'https://webpay3gint.transbank.cl' || target.pathname !== '/webpayserver/initTransaction') {
+          throw new Error('Webpay devolvió un destino de prueba inesperado.');
+        }
+        const redirect = document.createElement('form');
+        redirect.method = 'POST';
+        redirect.action = target.href;
+        const token = document.createElement('input');
+        token.type = 'hidden';
+        token.name = 'token_ws';
+        token.value = result.token;
+        redirect.append(token);
+        document.body.append(redirect);
+        redirect.submit();
+      } catch (error) {
+        shareStatus.textContent = error.message;
+        btnPayOrder.disabled = false;
+      }
+    }
+
     btnPayOrder.addEventListener('click', async () => {
+      if (webpayEndpoint) {
+        await startWebpay();
+        return;
+      }
       if (testSendPanel.hidden) {
         testSendPanel.hidden = false;
         testSendToken.focus();
@@ -1668,11 +1716,13 @@
       const canShareFiles = files.length > 0 && navigator.share && navigator.canShare?.({ files, text });
       btnShareDesign.hidden = testMode || !canShareFiles;
       btnDownloadTestEmail.hidden = !testMode;
-      testSendPanel.hidden = !testMode || testEmailSent;
+      testSendPanel.hidden = Boolean(webpayEndpoint) || !testMode || testEmailSent;
       btnPayOrder.disabled = testEmailSent || order.pendingPrice;
       shareStatus.textContent = order.pendingPrice ? 'Confirma el precio del pedido antes de simular el pago.' : '';
       originalFileBadge.hidden = false;
-      originalFileBadge.textContent = 'Pago simulado. El pedido se envía al taller y el comprobante al correo indicado, según el remitente habilitado.';
+      originalFileBadge.textContent = webpayEndpoint
+        ? 'Pago simulado en Webpay, sin cobro real. Usa una tarjeta de prueba.'
+        : 'Pago simulado. El pedido se envía al taller y el comprobante al correo indicado, según el remitente habilitado.';
 
       orderModal.classList.remove('hidden');
       document.getElementById('btnCloseOrder').focus();
