@@ -33,13 +33,17 @@
     body { background: #f4f3f8; color: #17172c; }
     header { background: #fff; }
     .vg-mark {
-      display: inline-grid; place-items: center; flex: none;
-      width: 2.65rem; height: 2.65rem; border-radius: .8rem;
-      color: #fff; background: linear-gradient(145deg, #372074, #6c3bd0);
-      box-shadow: inset 0 -3px 0 #89e5cd;
-      font-size: .95rem; font-weight: 800; letter-spacing: -.08em;
+      display: inline-grid; align-content: center; justify-items: center; flex: none;
+      width: 2.65rem; height: 2.65rem; border-radius: 50%;
+      border: 2px solid #ce6757; color: #133363; background: #fff;
+      box-shadow: inset 0 -4px 0 #79c8c1;
+      font-size: .8rem; line-height: 1; font-weight: 800; letter-spacing: -.05em;
     }
-    .vg-wordmark { color: #17172c; font-weight: 800; letter-spacing: -.035em; }
+    .vg-mark::before {
+      content: ''; width: .65rem; height: .8rem;
+      background: #b88b30; clip-path: polygon(40% 0, 95% 0, 68% 42%, 100% 42%, 27% 100%, 42% 57%, 0 57%);
+    }
+    .vg-wordmark { color: #133363; font-weight: 800; letter-spacing: -.035em; }
     .vg-intro { margin: 0 0 .85rem; }
     .vg-intro h1 {
       font-size: clamp(1.4rem, 3vw, 2rem);
@@ -47,7 +51,14 @@
     }
     .vg-upload { margin: 0; }
     #inlinePreview .checkerboard { min-height: 0; }
-    #inlinePreview canvas { max-width: 480px; }
+    #inlinePreview canvas { width: auto; max-width: 100%; max-height: min(34svh, 300px); height: auto; }
+    #inlinePreview .checkerboard { padding: .5rem; }
+    .vg-layout { grid-template-columns: minmax(0, 1fr); }
+    .vg-layout > *, #dropzone { min-width: 0; }
+    #fileMeta { overflow-wrap: anywhere; white-space: normal; }
+    .job-list li + li { margin-top: .5rem; }
+    .job-list li { overflow-wrap: anywhere; }
+    #btnAddJob { padding: .65rem .9rem; border: 1px solid #aebbd1; border-radius: .75rem; }
     .vg-layout { display: grid; gap: 1rem; align-items: start; }
     .vg-layout section { min-width: 0; }
     .vg-layout h2 { font-size: 1rem; letter-spacing: -.02em; }
@@ -60,7 +71,7 @@
     #orderSummaryPre { overflow-wrap: anywhere; }
     .vg-options > div:first-child { background: #241a46; }
     @media (min-width: 1024px) {
-      .vg-layout { grid-template-columns: 1.05fr 1fr; gap: 1.4rem; }
+      .vg-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.4rem; }
       .vg-options { grid-column: 2; grid-row: 1; }
       .vg-upload { grid-column: 1; grid-row: 1; position: sticky; top: 5.25rem; }
     }
@@ -253,6 +264,7 @@
         <!-- Step 3: Material -->
         <div class="vg-materials bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
           <h2 class="text-sm font-bold text-slate-900">Material</h2>
+          <p class="text-sm text-slate-600">Mínimo facturable de 0,5 m² por unidad.</p>
           <div id="materialList" class="space-y-2"></div>
           <div id="rollerFields" hidden class="rounded-xl bg-slate-50 border border-slate-200 p-3">
             <label class="block font-semibold" for="rollerHeight">Alto de la gráfica (cm)</label>
@@ -373,9 +385,9 @@
         <!-- Step 6: Detailed Summary, Deposit & Submit -->
         <div class="vg-summary bg-slate-900 text-white rounded-2xl shadow-md p-5 space-y-4">
           <div class="flex items-center justify-between gap-3">
-            <span class="text-sm font-bold text-slate-100">Detalle de cotización</span>
+            <span class="text-sm font-bold text-slate-100">Trabajo actual</span>
             <div class="flex items-center gap-2">
-              <label for="inputQty" class="text-xs text-slate-300">Cantidad:</label>
+              <label for="inputQty" class="text-xs text-slate-300">Unidades:</label>
               <input id="inputQty" type="number" min="1" max="500" value="1"
                 class="w-16 px-2 py-1 text-sm font-semibold text-center bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
             </div>
@@ -392,8 +404,7 @@
               <span id="summaryEyeletsNet" class="font-medium">+$0</span>
             </div>
             <div id="summaryMinRow" class="hidden flex justify-between text-indigo-300">
-              <span>Mínimo de producción aplicado</span>
-              <span>Sí</span>
+              <span id="minimumMessage"></span>
             </div>
             <div class="flex justify-between text-slate-300 pt-1 border-t border-slate-800/80">
               <span>Subtotal neto impresión</span>
@@ -411,6 +422,13 @@
               <span class="text-base font-bold text-white">Total final</span>
               <span id="summaryTotal" class="text-2xl font-extrabold text-emerald-400">$10.710</span>
             </div>
+          </div>
+
+          <button id="btnAddJob" type="button" class="w-full text-sm font-semibold">Agregar otro trabajo</button>
+          <div id="savedJobPanel" hidden>
+            <p class="text-sm font-bold">Trabajos guardados</p>
+            <ul id="savedJobs" class="job-list mt-2 text-sm"></ul>
+            <p class="mt-3 text-sm">Total del pedido · <strong id="jobsTotal"></strong></p>
           </div>
 
           <!-- Payment Mode (50% Deposit vs 100%) -->
@@ -528,7 +546,7 @@
       <div class="p-5 space-y-3">
         <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3">
           <p class="text-sm font-semibold text-indigo-800">Medidas del pedido · ancho × alto</p>
-          <p id="orderDimensions" class="text-xl font-bold text-slate-900"></p>
+          <ul id="orderDimensions" class="job-list font-bold text-slate-900"></ul>
         </div>
         <div id="originalFileBadge" class="text-xs bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl p-3"></div>
         <button id="btnShareDesign" type="button" hidden
@@ -563,6 +581,7 @@
 
   <script>
     const IVA_RATE = 0.19;
+    const MIN_PRINT_AREA = 0.5;
 
     const DEFAULT_MATERIALS = [
       { id: 'lienzo_pvc', name: 'Lienzo PVC 13 oz', desc: 'Ideal para exteriores, pendones y letreros.', netPricePerSqm: 9000, supportsEyelets: true },
@@ -616,6 +635,7 @@
 
     const state = {
       config: loadConfig(),
+      jobs: [],
       image: null,
       originalFile: null,
       fileName: 'ejemplo_vision_grafica.png',
@@ -737,9 +757,9 @@
       const octx = off.getContext('2d');
 
       const grad = octx.createLinearGradient(0, 0, 1500, 1500);
-      grad.addColorStop(0, '#11162d');
-      grad.addColorStop(0.58, '#2b2255');
-      grad.addColorStop(1, '#57349e');
+      grad.addColorStop(0, '#102746');
+      grad.addColorStop(0.58, '#193764');
+      grad.addColorStop(1, '#453592');
       octx.fillStyle = grad;
       octx.fillRect(0, 0, 1500, 1500);
 
@@ -751,7 +771,7 @@
       octx.arc(240, 820, 200, 0, Math.PI * 2);
       octx.fill();
 
-      octx.fillStyle = '#2dd4bf';
+      octx.fillStyle = '#ce6757';
       octx.fillRect(120, 545, 110, 14);
 
       octx.fillStyle = '#ffffff';
@@ -874,11 +894,12 @@
       const mat = getSelectedMaterial();
       const wCm = mat.roller ? 80 : Math.max(5, Number(state.widthCm) || 5);
       const hCm = mat.roller ? state.rollerHeightCm : Math.max(5, Number(state.heightCm) || 5);
-      const qty = Math.max(1, parseInt(state.qty, 10) || 1);
+      const qty = Math.min(500, Math.max(1, parseInt(state.qty, 10) || 1));
 
       const areaSqm = (wCm / 100) * (hCm / 100);
       const pendingPrice = mat.netPricePerSqm == null;
-      const printNetUnit = (mat.baseNet ?? 0) + areaSqm * (mat.netPricePerSqm ?? 0);
+      const billableArea = Math.max(MIN_PRINT_AREA, areaSqm);
+      const printNetUnit = (mat.baseNet ?? 0) + billableArea * (mat.netPricePerSqm ?? 0);
       const eyelets = computeEyeletPositions(wCm, hCm);
       const eyeletNetUnit = eyelets.length * state.config.eyeletNetPrice;
 
@@ -891,17 +912,11 @@
 
       const netSubtotal = unitNet * qty;
       const ivaAmount = netSubtotal * IVA_RATE;
-      const printTotalWithIva = netSubtotal + ivaAmount;
-
       const zone = getSelectedZone();
       const deliveryCost = state.deliveryMode === 'delivery' ? zone.price : 0;
-      const grandTotal = Math.round(printTotalWithIva + deliveryCost);
-
-      const payNow = state.payMode === '50' ? Math.round(grandTotal * 0.5) : grandTotal;
-      const payBalance = grandTotal - payNow;
 
       return {
-        mat, wCm, hCm, qty, areaSqm, pendingPrice,
+        mat, wCm, hCm, qty, areaSqm, billableArea, pendingPrice,
         printNetTotal: printNetUnit * qty,
         eyelets,
         eyeletNetTotal: eyeletNetUnit * qty,
@@ -909,11 +924,43 @@
         ivaAmount,
         deliveryCost,
         zone,
-        grandTotal,
-        payNow,
-        payBalance,
         minApplied
       };
+    }
+
+    function getOrder(current = calculateQuote()) {
+      const jobs = [...state.jobs, { quote: current, file: state.originalFile }];
+      const pendingPrice = jobs.some(job => job.quote.pendingPrice);
+      const netSubtotal = jobs.reduce((total, job) => total + job.quote.netSubtotal, 0);
+      const ivaAmount = netSubtotal * IVA_RATE;
+      const grandTotal = Math.round(netSubtotal + ivaAmount + current.deliveryCost);
+      const payNow = state.payMode === '50' ? Math.round(grandTotal * 0.5) : grandTotal;
+      return { jobs, pendingPrice, netSubtotal, ivaAmount, grandTotal, payNow, payBalance: grandTotal - payNow };
+    }
+
+    function describeJob(quote) {
+      return `${quote.mat.name} · ${quote.wCm} × ${quote.hCm} cm · ${quote.qty} unid.`;
+    }
+
+    function renderSavedJobs(totalFormatted) {
+      document.getElementById('savedJobPanel').hidden = state.jobs.length === 0;
+      document.getElementById('jobsTotal').textContent = totalFormatted;
+      const list = document.getElementById('savedJobs');
+      list.replaceChildren(...state.jobs.map(({ quote, file }, index) => {
+        const row = document.createElement('li');
+        row.textContent = describeJob(quote) + (file ? ` · ${file.name} ` : ' ');
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'underline';
+        remove.textContent = 'Quitar';
+        remove.setAttribute('aria-label', `Quitar trabajo ${index + 1}`);
+        remove.addEventListener('click', () => {
+          state.jobs.splice(index, 1);
+          updateAll();
+        });
+        row.append(remove);
+        return row;
+      }));
     }
 
     function renderMaterials() {
@@ -1089,10 +1136,11 @@
 
     function updateAll() {
       const quote = calculateQuote();
+      const order = getOrder(quote);
       document.getElementById('customDimensions').hidden = !!quote.mat.roller;
       document.getElementById('rollerFields').hidden = !quote.mat.roller;
       document.getElementById('priceDetails').hidden = quote.pendingPrice;
-      document.getElementById('paymentDetails').hidden = quote.pendingPrice;
+      document.getElementById('paymentDetails').hidden = order.pendingPrice;
       btnFitOneSqm.textContent = state.dimensionsBeforeFit ? 'Volver al tamaño anterior' : 'Ajustar a 1 m²';
       document.getElementById('summaryDimensions').textContent = `${quote.wCm} × ${quote.hCm} cm`;
       const ratioLabel = Math.abs(state.aspectRatio - 1) < 0.02 ? '1:1 (Cuadrada)' : `${state.aspectRatio.toFixed(2)}:1`;
@@ -1145,7 +1193,7 @@
         btnModeDelivery.className = 'text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all';
         btnModePickup.className = 'text-left p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all';
         deliveryFields.classList.remove('hidden');
-        summaryDeliveryRow.classList.remove('hidden');
+        summaryDeliveryRow.classList.toggle('hidden', state.jobs.length > 0);
         summaryDeliveryLabel.textContent = `Despacho (${quote.zone.name.split('(')[0].trim()})`;
         summaryDeliveryCost.textContent = `+${formatCLP(quote.deliveryCost)}`;
       }
@@ -1156,11 +1204,12 @@
       preview.hidden = !state.showPreview;
       if (!preview.hidden) renderPreview(quote);
 
-      const totalFormatted = quote.pendingPrice ? 'A cotizar' : formatCLP(quote.grandTotal);
+      const totalFormatted = order.pendingPrice ? 'A cotizar' : formatCLP(order.grandTotal);
+      renderSavedJobs(totalFormatted);
       headerLiveTotal.textContent = totalFormatted;
       instantFinalPrice.textContent = totalFormatted;
       mobileLiveTotal.textContent = totalFormatted;
-      instantSubtext.textContent = quote.pendingPrice ? `${quote.mat.name} · Precio por confirmar` : `Neto ${formatCLP(quote.netSubtotal)} + IVA • ${quote.qty} unid.`;
+      instantSubtext.textContent = order.jobs.length > 1 ? `${order.jobs.length} trabajos en el pedido` : quote.pendingPrice ? `${quote.mat.name} · Precio por confirmar` : `Neto ${formatCLP(quote.netSubtotal)} + IVA • ${quote.qty} unid.`;
 
       summaryMaterialLabel.textContent = quote.mat.roller
         ? `Estructura roller (${formatCLP(quote.mat.baseNet)}) y tela montada (${quote.areaSqm.toFixed(2)} m²) · neto`
@@ -1175,7 +1224,11 @@
         summaryEyeletsRow.classList.add('hidden');
       }
 
-      if (quote.minApplied) {
+      const areaMinimum = quote.areaSqm < MIN_PRINT_AREA;
+      document.getElementById('minimumMessage').textContent = areaMinimum
+        ? 'Se cobra un mínimo de 0,5 m² por unidad. Las medidas de impresión se mantienen.'
+        : 'Mínimo de producción aplicado.';
+      if (areaMinimum || quote.minApplied) {
         summaryMinRow.classList.remove('hidden');
       } else {
         summaryMinRow.classList.add('hidden');
@@ -1183,7 +1236,7 @@
 
       summaryNetSubtotal.textContent = formatCLP(quote.netSubtotal);
       summaryIva.textContent = formatCLP(quote.ivaAmount);
-      summaryTotal.textContent = totalFormatted;
+      summaryTotal.textContent = formatCLP(Math.round(quote.netSubtotal + quote.ivaAmount + (state.jobs.length ? 0 : quote.deliveryCost)));
 
       if (state.payMode === '50') {
         btnPay50.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold border border-emerald-400 bg-emerald-500/20 text-emerald-200 transition-colors';
@@ -1196,12 +1249,13 @@
         payNowLabel.textContent = 'Pago total (100%):';
         payBalanceRow.classList.add('hidden');
       }
-      payNowAmount.textContent = formatCLP(quote.payNow);
-      payBalanceAmount.textContent = formatCLP(quote.payBalance);
+      payNowAmount.textContent = formatCLP(order.payNow);
+      payBalanceAmount.textContent = formatCLP(order.payBalance);
     }
 
     function buildQuoteText() {
       const q = calculateQuote();
+      const order = getOrder(q);
       const name = inputClientName.value.trim() || 'No indicado';
       const phone = inputClientPhone.value.trim() || 'No indicado';
       const email = inputClientEmail.value.trim() || 'No indicado';
@@ -1213,22 +1267,22 @@
         'COTIZACIÓN — VISIÓN GRÁFICA (Chiguayante)',
         '=====================================',
         `Cliente: ${name} | Tel: ${phone} | Email: ${email}`,
-        `Archivo: ${state.originalFile ? state.fileName : 'Pendiente'}`,
-        `Medidas: ${q.wCm} × ${q.hCm} cm (${q.areaSqm.toFixed(2)} m²)`,
-        `Material: ${q.mat.name}`,
-        q.mat.roller ? 'Incluye estructura de 80 × 200 cm y tela impresa montada.' : null,
-        q.mat.id === 'one_way_vision' ? 'Instalación de gráfica vehicular se cotiza aparte.' : null,
-        q.eyelets.length > 0 ? `Ojetillos: Sí (${q.eyelets.length} unid.)` : 'Ojetillos: No',
-        `Cantidad: ${q.qty}`,
+        ...order.jobs.flatMap(({ quote, file }, index) => [
+          '',
+          `Trabajo ${index + 1} · ${describeJob(quote)}`,
+          `Archivo: ${file?.name ?? 'Pendiente'}`,
+          quote.areaSqm < MIN_PRINT_AREA ? 'Mínimo facturable: 0,5 m² por unidad.' : null,
+          quote.mat.id === 'one_way_vision' ? 'Instalación de gráfica vehicular se cotiza aparte.' : null,
+          quote.eyelets.length ? `Ojetillos: ${quote.eyelets.length} por unidad` : null,
+          quote.pendingPrice ? 'Precio por confirmar con el taller.' : `Subtotal con IVA: ${formatCLP(Math.round(quote.netSubtotal + quote.ivaAmount))}`
+        ]),
+        '',
         `Entrega: ${deliveryText}`,
         '-------------------------------------',
-        q.pendingPrice ? 'Precio de impresión: por confirmar con el taller' : `Neto impresión: ${formatCLP(q.netSubtotal)}`,
-        q.pendingPrice ? null : `IVA (19%): ${formatCLP(q.ivaAmount)}`,
-        state.deliveryMode === 'delivery' ? `Despacho: ${formatCLP(q.deliveryCost)}` : null,
-        q.pendingPrice ? null : `TOTAL FINAL: ${formatCLP(q.grandTotal)} CLP`,
-        q.pendingPrice ? null : state.payMode === '50'
-          ? `Compromiso 50% ahora: ${formatCLP(q.payNow)} | Saldo pendiente: ${formatCLP(q.payBalance)}`
-          : `Pago 100%: ${formatCLP(q.payNow)}`
+        order.pendingPrice ? 'Total del pedido por confirmar con el taller.' : `TOTAL DEL PEDIDO: ${formatCLP(order.grandTotal)} CLP (IVA incluido)`,
+        order.pendingPrice ? null : state.payMode === '50'
+          ? `Abono 50%: ${formatCLP(order.payNow)} | Saldo: ${formatCLP(order.payBalance)}`
+          : `Pago 100%: ${formatCLP(order.payNow)}`
       ].filter(Boolean);
 
       return lines.join('\n');
@@ -1241,16 +1295,21 @@
         return;
       }
       const text = buildQuoteText();
-      const quote = calculateQuote();
-      document.getElementById('orderDimensions').textContent = `${quote.wCm} × ${quote.hCm} cm`;
+      const { jobs } = getOrder();
+      const rows = jobs.map(({ quote }) => {
+        const row = document.createElement('li');
+        row.textContent = describeJob(quote);
+        return row;
+      });
+      document.getElementById('orderDimensions').replaceChildren(...rows);
       orderSummaryPre.textContent = text;
-      const file = state.originalFile;
-      const canShareFile = Boolean(file && navigator.share && navigator.canShare?.({ files: [file] }));
-      btnShareDesign.hidden = !canShareFile;
+      const files = jobs.map(job => job.file).filter(Boolean);
+      const canShareFiles = files.length > 0 && navigator.share && navigator.canShare?.({ files, text });
+      btnShareDesign.hidden = !canShareFiles;
       shareStatus.textContent = '';
-      originalFileBadge.textContent = canShareFile
-        ? `Para enviar «${file.name}», toca Compartir diseño y cotización, elige WhatsApp y selecciona a Visión Gráfica (+${state.config.shopWhatsapp}), o elige tu app de correo y envíalo a ${state.config.shopEmail}.`
-        : 'Abre WhatsApp o correo con el resumen y adjunta el diseño en esa aplicación antes de enviar.';
+      originalFileBadge.textContent = canShareFiles
+        ? `Comparte los archivos y el resumen por WhatsApp (+${state.config.shopWhatsapp}) o correo (${state.config.shopEmail}).`
+        : 'Abre WhatsApp o correo con el resumen y adjunta los diseños antes de enviar.';
 
       const subject = encodeURIComponent(`Nuevo pedido Visión Gráfica — ${inputClientName.value.trim() || state.fileName}`);
       const body = encodeURIComponent(text);
@@ -1260,9 +1319,9 @@
     }
 
     btnShareDesign.addEventListener('click', async () => {
-      const file = state.originalFile;
-      if (!file) return;
-      const payload = { files: [file], text: buildQuoteText() };
+      const files = getOrder().jobs.map(job => job.file).filter(Boolean);
+      if (!files.length) return;
+      const payload = { files, text: buildQuoteText() };
       try {
         if (!navigator.canShare?.(payload)) {
           shareStatus.textContent = 'Abre WhatsApp o correo y adjunta el diseño antes de enviar.';
@@ -1406,11 +1465,27 @@
     btnPay50.addEventListener('click', () => { state.payMode = '50'; updateAll(); });
     btnPay100.addEventListener('click', () => { state.payMode = '100'; updateAll(); });
 
+    document.getElementById('btnAddJob').addEventListener('click', () => {
+      state.jobs.push({ quote: calculateQuote(), file: state.originalFile });
+      state.selectedMaterialId = 'lienzo_pvc';
+      state.qty = 1;
+      state.rollerHeightCm = 200;
+      state.eyeletsEnabled = false;
+      inputQty.value = 1;
+      fileInput.value = '';
+      createSampleImage();
+      window.scrollTo({ top: 0 });
+      dropzone.focus({ preventScroll: true });
+      showToast('Trabajo guardado. Configura el siguiente.');
+    });
+
     inputQty.addEventListener('input', () => {
       const val = parseInt(inputQty.value, 10);
-      state.qty = isNaN(val) || val < 1 ? 1 : val;
+      state.qty = Number.isFinite(val) ? Math.min(500, Math.max(1, val)) : 1;
       updateAll();
     });
+
+    inputQty.addEventListener('change', () => { inputQty.value = state.qty; });
 
     document.getElementById('btnCopyQuote').addEventListener('click', () => copyText(buildQuoteText()));
     document.getElementById('btnSendOrder').addEventListener('click', openOrderModal);
