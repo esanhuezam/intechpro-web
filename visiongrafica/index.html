@@ -45,7 +45,9 @@
       font-size: clamp(1.4rem, 3vw, 2rem);
       line-height: 1.15; letter-spacing: -.045em; font-weight: 800;
     }
-    .vg-upload { margin-bottom: 1rem; }
+    .vg-upload { margin: 0; }
+    #inlinePreview .checkerboard { min-height: 0; }
+    #inlinePreview canvas { max-width: 480px; }
     .vg-layout { display: grid; gap: 1rem; align-items: start; }
     .vg-layout section { min-width: 0; }
     .vg-layout h2 { font-size: 1rem; letter-spacing: -.02em; }
@@ -60,19 +62,19 @@
     @media (min-width: 1024px) {
       .vg-layout { grid-template-columns: 1.05fr 1fr; gap: 1.4rem; }
       .vg-options { grid-column: 2; grid-row: 1; }
-      .vg-preview { grid-column: 1; grid-row: 1; position: sticky; top: 5.25rem; }
+      .vg-upload { grid-column: 1; grid-row: 1; position: sticky; top: 5.25rem; }
     }
     @media (max-width: 1023px) {
       .vg-options { display: contents; }
       .vg-layout .vg-options > div { margin-top: 0; }
-      .vg-price { grid-row: 1; }
-      .vg-measures { grid-row: 2; }
-      .vg-materials { grid-row: 3; }
-      .vg-finishing { grid-row: 4; }
-      .vg-preview { grid-row: 5; }
+      .vg-price { grid-row: 2; }
+      .vg-measures { grid-row: 3; }
+      .vg-materials { grid-row: 4; }
+      .vg-finishing { grid-row: 5; }
+      .vg-upload { grid-row: 1; }
       .vg-delivery { grid-row: 6; }
       .vg-summary { grid-row: 7; }
-      .vg-preview .checkerboard { min-height: 0; }
+      .vg-upload .checkerboard { min-height: 0; }
       .vg-intro { margin-bottom: .8rem; }
       #btnMobileSend { margin-bottom: env(safe-area-inset-bottom, 0px); }
     }
@@ -123,6 +125,8 @@
     <div class="vg-intro">
       <h1>Cotiza tu impresión</h1>
     </div>
+    <div class="vg-layout">
+
         <!-- Step 1: Upload / Dropzone -->
         <div class="vg-upload bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -153,9 +157,45 @@
               </div>
             </div>
           </div>
+        <!-- Live Preview Canvas -->
+        <div id="inlinePreview" hidden class="mt-4 pt-4 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-slate-900">Vista previa de impresión</h2>
+              <span id="eyeletBadge" class="hidden text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                Con ojetillos
+              </span>
+            </div>
+            <div id="qualityBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>Calidad óptima</span>
+            </div>
+          </div>
+
+          <div class="checkerboard rounded-xl border border-slate-200 p-4 sm:p-6 flex items-center justify-center min-h-[280px] sm:min-h-[360px] relative overflow-hidden">
+            <canvas id="previewCanvas" class="w-full max-w-[620px] h-auto block mx-auto"></canvas>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span id="previewDimensionsText">Medidas: 100 × 100 cm (1,00 m²)</span>
+            <span id="previewResolutionText">Resolución estimada: 38 DPI</span>
+          </div>
+
+          <!-- Low Resolution Warning Banner -->
+          <div id="lowResWarning" class="hidden mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div>
+              <p class="font-bold text-rose-800">¡Atención! Resolución muy baja para este tamaño</p>
+              <p id="lowResWarningText" class="mt-0.5 text-rose-700 leading-relaxed">
+                Tu imagen podría verse borrosa o pixelada al imprimirla en estas medidas. Te recomendamos elegir un tamaño más pequeño o enviarnos un archivo de mayor calidad.
+              </p>
+            </div>
+          </div>
         </div>
 
-    <div class="vg-layout">
+        </div>
 
       <!-- Right Column: Dimensions, Material, Eyelets & Instant Summary (5 cols) -->
       <section class="vg-options space-y-5">
@@ -173,7 +213,7 @@
         </div>
 
         <!-- Step 2: Dimensions -->
-        <div class="vg-measures bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div id="customDimensions" class="vg-measures bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-slate-900">Medidas de impresión</h2>
             <button id="btnLockRatio" type="button"
@@ -214,6 +254,7 @@
         <div class="vg-materials bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
           <h2 class="text-sm font-bold text-slate-900">Material</h2>
           <div id="materialList" class="space-y-2"></div>
+          <p id="rollerNote" hidden class="text-sm text-slate-600">El taller te confirmará las medidas estándar disponibles para el pendón roller.</p>
         </div>
 
         <!-- Step 4: Ojetillos (OFF by default) -->
@@ -335,7 +376,8 @@
             </div>
           </div>
 
-          <div class="space-y-1.5 text-xs sm:text-sm border-t border-slate-800 pt-3">
+          <p class="text-sm text-slate-200">Ancho × alto <strong id="summaryDimensions" class="text-lg text-white">100 × 100 cm</strong></p>
+          <div id="priceDetails" class="space-y-1.5 text-xs sm:text-sm border-t border-slate-800 pt-3">
             <div class="flex justify-between text-slate-300 gap-2">
               <span id="summaryMaterialLabel">Lienzo PVC 13 oz ($9.000 + IVA/m²) • 1,00 m²</span>
               <span id="summaryPrintNet" class="font-medium text-white shrink-0">$9.000</span>
@@ -367,7 +409,7 @@
           </div>
 
           <!-- Payment Mode (50% Deposit vs 100%) -->
-          <div class="bg-slate-800/90 rounded-xl p-3 space-y-2 border border-slate-700">
+          <div id="paymentDetails" class="bg-slate-800/90 rounded-xl p-3 space-y-2 border border-slate-700">
             <p class="text-xs font-semibold text-slate-200">Modalidad de pago / compromiso:</p>
             <div class="grid grid-cols-2 gap-2">
               <button id="btnPay50" type="button"
@@ -408,49 +450,6 @@
         </div>
 
       </section>
-      <!-- Left Column: Upload, Preview & Contact (7 cols) -->
-      <section class="vg-preview space-y-5">
-
-        <!-- Live Preview Canvas -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2">
-              <h2 class="text-sm font-bold text-slate-900">Vista previa de impresión</h2>
-              <span id="eyeletBadge" class="hidden text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                Con ojetillos
-              </span>
-            </div>
-            <div id="qualityBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Calidad óptima</span>
-            </div>
-          </div>
-
-          <div class="checkerboard rounded-xl border border-slate-200 p-4 sm:p-6 flex items-center justify-center min-h-[280px] sm:min-h-[360px] relative overflow-hidden">
-            <canvas id="previewCanvas" class="w-full max-w-[620px] h-auto block mx-auto"></canvas>
-          </div>
-
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-            <span id="previewDimensionsText">Medidas: 100 × 100 cm (1,00 m²)</span>
-            <span id="previewResolutionText">Resolución estimada: 38 DPI</span>
-          </div>
-
-          <!-- Low Resolution Warning Banner -->
-          <div id="lowResWarning" class="hidden mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5">
-            <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            <div>
-              <p class="font-bold text-rose-800">¡Atención! Resolución muy baja para este tamaño</p>
-              <p id="lowResWarningText" class="mt-0.5 text-rose-700 leading-relaxed">
-                Tu imagen podría verse borrosa o pixelada al imprimirla en estas medidas. Te recomendamos elegir un tamaño más pequeño o enviarnos un archivo de mayor calidad.
-              </p>
-            </div>
-          </div>
-        </div>
-
-      </section>
-
     </div>
   </main>
 
@@ -522,6 +521,10 @@
         </button>
       </div>
       <div class="p-5 space-y-3">
+        <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3">
+          <p class="text-sm font-semibold text-indigo-800">Medidas del pedido · ancho × alto</p>
+          <p id="orderDimensions" class="text-xl font-bold text-slate-900"></p>
+        </div>
         <div id="originalFileBadge" class="text-xs bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl p-3"></div>
         <button id="btnShareDesign" type="button" hidden
           class="w-full py-2.5 px-3 bg-emerald-500 text-slate-950 font-bold rounded-xl">
@@ -558,10 +561,10 @@
 
     const DEFAULT_MATERIALS = [
       { id: 'lienzo_pvc', name: 'Lienzo PVC 13 oz', desc: 'Ideal para exteriores, pendones y letreros.', netPricePerSqm: 9000, supportsEyelets: true },
-      { id: 'lienzo_mesh', name: 'Lienzo Mesh Microperforado', desc: 'Deja pasar el viento, ideal para rejas y fachadas.', netPricePerSqm: 10500, supportsEyelets: true },
       { id: 'vinilo', name: 'Vinilo Adhesivo', desc: 'Para vidrios, muros lisos, vehículos y gráficas.', netPricePerSqm: 9000, supportsEyelets: false },
-      { id: 'papel_foto', name: 'Papel Fotográfico / Sintético', desc: 'Alta definición para cuadros o pendones roller.', netPricePerSqm: 12000, supportsEyelets: false },
-      { id: 'sintra', name: 'Placa Sintra / PVC 3mm', desc: 'Rígido y liviano para señalética interior/exterior.', netPricePerSqm: 19000, supportsEyelets: false }
+      { id: 'one_way_vision', name: 'One Way Vision', desc: 'Microperforado para gráfica vehicular. Instalación se cotiza aparte.', netPricePerSqm: null, supportsEyelets: false },
+      { id: 'roller', name: 'Pendón roller', desc: 'Disponible en medidas estándar. Consulta formatos con el taller.', fixedSizes: true, netPricePerSqm: null, supportsEyelets: false },
+      { id: 'pendon_tubos', name: 'Pendón con tubos de PVC', desc: 'Pendón suspendido con tubos de PVC.', netPricePerSqm: null, supportsEyelets: false }
     ];
 
     const DEFAULT_ZONES = [
@@ -587,7 +590,13 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.materials) && Array.isArray(parsed.zones)) {
-            return parsed;
+            return {
+              ...parsed,
+              materials: DEFAULT_MATERIALS.map(material => {
+                const saved = parsed.materials.find(item => item.id === material.id);
+                return { ...material, netPricePerSqm: saved?.netPricePerSqm ?? material.netPricePerSqm };
+              })
+            };
           }
         }
       } catch (e) {}
@@ -612,6 +621,7 @@
       widthCm: 100,
       heightCm: 100,
       lockRatio: true,
+      dimensionsBeforeFit: null,
       selectedMaterialId: 'lienzo_pvc',
       eyeletsEnabled: false, // Sin ojetillos por defecto
       eyeletSpacing: '50',
@@ -713,7 +723,8 @@
       return '$' + Math.round(num).toLocaleString('es-CL');
     }
 
-    function createSampleImage() {
+    function createSampleImage(showPreview = false) {
+      state.showPreview = showPreview;
       const off = document.createElement('canvas');
       off.width = 1500;
       off.height = 1500;
@@ -749,6 +760,7 @@
       octx.font = '700 34px Inter, sans-serif';
       octx.fillText('DISEÑO DE EJEMPLO', 120, 1150);
 
+      state.dimensionsBeforeFit = null;
       state.image = off;
       state.originalFile = null;
       state.fileName = 'ejemplo_vision_grafica.png';
@@ -772,8 +784,10 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
+          state.dimensionsBeforeFit = null;
           state.image = img;
           state.originalFile = file;
+          state.showPreview = true;
           state.fileName = file.name;
           state.fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
           state.naturalWidth = img.naturalWidth || 1000;
@@ -857,7 +871,8 @@
       const qty = Math.max(1, parseInt(state.qty, 10) || 1);
 
       const areaSqm = (wCm / 100) * (hCm / 100);
-      const printNetUnit = areaSqm * mat.netPricePerSqm;
+      const pendingPrice = mat.fixedSizes || mat.netPricePerSqm == null;
+      const printNetUnit = areaSqm * (mat.netPricePerSqm ?? 0);
       const eyelets = computeEyeletPositions(wCm, hCm);
       const eyeletNetUnit = eyelets.length * state.config.eyeletNetPrice;
 
@@ -880,7 +895,7 @@
       const payBalance = grandTotal - payNow;
 
       return {
-        mat, wCm, hCm, qty, areaSqm,
+        mat, wCm, hCm, qty, areaSqm, pendingPrice,
         printNetTotal: printNetUnit * qty,
         eyelets,
         eyeletNetTotal: eyeletNetUnit * qty,
@@ -899,9 +914,10 @@
       materialList.innerHTML = '';
       state.config.materials.forEach(mat => {
         const selected = mat.id === state.selectedMaterialId;
-        const gross = Math.round(mat.netPricePerSqm * (1 + IVA_RATE));
+        const listedPrice = !mat.fixedSizes && mat.netPricePerSqm != null;
         const btn = document.createElement('button');
         btn.type = 'button';
+        btn.setAttribute('aria-pressed', String(selected));
         btn.className = `w-full text-left p-3 rounded-xl border transition-all flex items-start justify-between gap-3 ${
           selected
             ? 'border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600'
@@ -910,14 +926,14 @@
         btn.innerHTML = `
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm font-semibold text-slate-900">${mat.name} (${formatCLP(mat.netPricePerSqm)} + IVA/m²)</span>
+              <span class="text-sm font-semibold text-slate-900">${mat.name}</span>
               ${mat.supportsEyelets ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Admite ojetillos</span>' : ''}
             </div>
             <p class="text-xs text-slate-500 mt-0.5">${mat.desc}</p>
           </div>
           <div class="text-right shrink-0">
-            <span class="text-sm font-bold text-slate-900">${formatCLP(gross)}</span>
-            <span class="block text-[10px] text-slate-500">final / m²</span>
+            <span class="text-sm font-bold text-slate-900">${listedPrice ? formatCLP(Math.round(mat.netPricePerSqm * (1 + IVA_RATE))) : 'A cotizar'}</span>
+            <span class="block text-[10px] text-slate-500">${listedPrice ? 'con IVA / m²' : ''}</span>
           </div>
         `;
         btn.addEventListener('click', () => {
@@ -1063,6 +1079,12 @@
 
     function updateAll() {
       const quote = calculateQuote();
+      document.getElementById('customDimensions').hidden = !!quote.mat.fixedSizes;
+      document.getElementById('rollerNote').hidden = !quote.mat.fixedSizes;
+      document.getElementById('priceDetails').hidden = quote.pendingPrice;
+      document.getElementById('paymentDetails').hidden = quote.pendingPrice;
+      btnFitOneSqm.textContent = state.dimensionsBeforeFit ? 'Volver al tamaño anterior' : 'Ajustar a 1 m²';
+      document.getElementById('summaryDimensions').textContent = quote.mat.fixedSizes ? 'Formato estándar por confirmar' : `${quote.wCm} × ${quote.hCm} cm`;
       const ratioLabel = Math.abs(state.aspectRatio - 1) < 0.02 ? '1:1 (Cuadrada)' : `${state.aspectRatio.toFixed(2)}:1`;
       const sizeStr = state.fileSizeMB ? ` • ${state.fileSizeMB} MB` : '';
       fileMeta.textContent = state.originalFile ? `${state.fileName} • ${state.naturalWidth} × ${state.naturalHeight} px (${ratioLabel})${sizeStr}` : 'Sin archivo seleccionado';
@@ -1120,13 +1142,15 @@
 
       previewDimensionsText.textContent = `Medidas: ${quote.wCm} × ${quote.hCm} cm (${quote.areaSqm.toFixed(2)} m²)`;
       updateQualityIndicator(quote);
-      renderPreview(quote);
+      const preview = document.getElementById('inlinePreview');
+      preview.hidden = !!quote.mat.fixedSizes || !state.showPreview;
+      if (!preview.hidden) renderPreview(quote);
 
-      const totalFormatted = formatCLP(quote.grandTotal);
+      const totalFormatted = quote.pendingPrice ? 'A cotizar' : formatCLP(quote.grandTotal);
       headerLiveTotal.textContent = totalFormatted;
       instantFinalPrice.textContent = totalFormatted;
       mobileLiveTotal.textContent = totalFormatted;
-      instantSubtext.textContent = `Neto ${formatCLP(quote.netSubtotal)} + IVA • ${quote.qty} unid.`;
+      instantSubtext.textContent = quote.pendingPrice ? `${quote.mat.name} · Precio por confirmar` : `Neto ${formatCLP(quote.netSubtotal)} + IVA • ${quote.qty} unid.`;
 
       summaryMaterialLabel.textContent = `${quote.mat.name} (${formatCLP(quote.mat.netPricePerSqm)} + IVA/m²) • ${quote.areaSqm.toFixed(2)} m²`;
       summaryPrintNet.textContent = formatCLP(quote.printNetTotal);
@@ -1178,17 +1202,18 @@
         '=====================================',
         `Cliente: ${name} | Tel: ${phone} | Email: ${email}`,
         `Archivo: ${state.originalFile ? state.fileName : 'Pendiente'}`,
-        `Medidas: ${q.wCm} × ${q.hCm} cm (${q.areaSqm.toFixed(2)} m²)`,
-        `Material: ${q.mat.name} (${formatCLP(q.mat.netPricePerSqm)} + IVA/m²)`,
+        q.mat.fixedSizes ? 'Medidas: formato estándar por confirmar con el taller' : `Medidas: ${q.wCm} × ${q.hCm} cm (${q.areaSqm.toFixed(2)} m²)`,
+        `Material: ${q.mat.name}`,
+        q.mat.id === 'one_way_vision' ? 'Instalación de gráfica vehicular se cotiza aparte.' : null,
         q.eyelets.length > 0 ? `Ojetillos: Sí (${q.eyelets.length} unid.)` : 'Ojetillos: No',
         `Cantidad: ${q.qty}`,
         `Entrega: ${deliveryText}`,
         '-------------------------------------',
-        `Neto impresión: ${formatCLP(q.netSubtotal)}`,
-        `IVA (19%): ${formatCLP(q.ivaAmount)}`,
+        q.pendingPrice ? 'Precio de impresión: por confirmar con el taller' : `Neto impresión: ${formatCLP(q.netSubtotal)}`,
+        q.pendingPrice ? null : `IVA (19%): ${formatCLP(q.ivaAmount)}`,
         state.deliveryMode === 'delivery' ? `Despacho: ${formatCLP(q.deliveryCost)}` : null,
-        `TOTAL FINAL: ${formatCLP(q.grandTotal)} CLP`,
-        state.payMode === '50'
+        q.pendingPrice ? null : `TOTAL FINAL: ${formatCLP(q.grandTotal)} CLP`,
+        q.pendingPrice ? null : state.payMode === '50'
           ? `Compromiso 50% ahora: ${formatCLP(q.payNow)} | Saldo pendiente: ${formatCLP(q.payBalance)}`
           : `Pago 100%: ${formatCLP(q.payNow)}`
       ].filter(Boolean);
@@ -1203,6 +1228,8 @@
         return;
       }
       const text = buildQuoteText();
+      const quote = calculateQuote();
+      document.getElementById('orderDimensions').textContent = quote.mat.fixedSizes ? 'Formato estándar por confirmar' : `${quote.wCm} × ${quote.hCm} cm`;
       orderSummaryPre.textContent = text;
       const file = state.originalFile;
       const canShareFile = Boolean(file && navigator.share && navigator.canShare?.({ files: [file] }));
@@ -1281,7 +1308,7 @@
     fileInput.addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
     });
-    btnLoadSample.addEventListener('click', createSampleImage);
+    btnLoadSample.addEventListener('click', () => createSampleImage(true));
 
     inputWidth.addEventListener('input', () => {
       const val = parseFloat(inputWidth.value);
@@ -1317,6 +1344,14 @@
     });
 
     btnFitOneSqm.addEventListener('click', () => {
+      if (state.dimensionsBeforeFit) {
+        Object.assign(state, state.dimensionsBeforeFit);
+        state.dimensionsBeforeFit = null;
+        syncDimensionInputs();
+        updateAll();
+        return;
+      }
+      state.dimensionsBeforeFit = { widthCm: state.widthCm, heightCm: state.heightCm, lockRatio: state.lockRatio };
       const h = Math.sqrt(10000 / state.aspectRatio);
       const w = h * state.aspectRatio;
       state.lockRatio = true;
@@ -1394,7 +1429,7 @@
           ${state.config.materials.map((m, idx) => `
             <div class="flex items-center justify-between gap-3">
               <label class="text-xs text-slate-700">${m.name}</label>
-              <input data-mat-idx="${idx}" type="number" min="0" step="500" value="${m.netPricePerSqm}"
+              <input data-mat-idx="${idx}" type="number" min="0" step="500" value="${m.netPricePerSqm ?? ''}"
                 class="cfg-mat-input w-28 px-2.5 py-1 text-sm text-right border border-slate-300 rounded-lg" />
             </div>
           `).join('')}
@@ -1436,7 +1471,8 @@
       document.querySelectorAll('.cfg-mat-input').forEach(inp => {
         const idx = Number(inp.getAttribute('data-mat-idx'));
         const val = Number(inp.value);
-        if (!isNaN(val) && val >= 0) state.config.materials[idx].netPricePerSqm = val;
+        if (inp.value === '') state.config.materials[idx].netPricePerSqm = null;
+        else if (!isNaN(val) && val >= 0) state.config.materials[idx].netPricePerSqm = val;
       });
       document.querySelectorAll('.cfg-zone-input').forEach(inp => {
         const idx = Number(inp.getAttribute('data-zone-idx'));
