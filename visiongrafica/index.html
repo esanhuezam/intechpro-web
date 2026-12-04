@@ -124,11 +124,11 @@
           <span>Facebook</span>
         </a>
 
-        <!-- Live Final Value Pill -->
-        <div class="hidden sm:flex items-center gap-2 bg-slate-900 text-white px-3.5 py-1.5 rounded-xl shadow-sm">
-          <span class="text-[11px] text-slate-300 font-medium">Carro:</span>
+        <button id="btnHeaderCart" type="button" aria-controls="savedJobPanel"
+          class="inline-flex items-center gap-2 bg-slate-900 text-white px-3 py-2 rounded-xl shadow-sm">
+          <span class="text-xs text-slate-300 font-medium">Carro</span>
           <span id="headerLiveTotal" class="text-sm font-extrabold text-emerald-400">$0</span>
-        </div>
+        </button>
 
         <button id="btnOpenSettings" hidden type="button"
           class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
@@ -1764,11 +1764,17 @@
 
     document.getElementById('btnCopyQuote').addEventListener('click', () => copyText(buildQuoteText()));
     document.getElementById('btnSendOrder').addEventListener('click', openOrderModal);
-    document.getElementById('btnMobileSend').addEventListener('click', () => {
+    function goToCart() {
       const title = document.getElementById('cartTitle');
-      title.scrollIntoView({ block: 'start' });
+      title.scrollIntoView({
+        block: 'start',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      });
       title.focus({ preventScroll: true });
-    });
+    }
+
+    document.getElementById('btnHeaderCart').addEventListener('click', goToCart);
+    document.getElementById('btnMobileSend').addEventListener('click', goToCart);
     document.getElementById('btnCloseOrder').addEventListener('click', () => orderModal.classList.add('hidden'));
     document.getElementById('btnCopyOrderModal').addEventListener('click', () => copyText(orderSummaryPre.textContent));
 
