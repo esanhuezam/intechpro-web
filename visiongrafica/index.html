@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Cotiza lienzos, vinilos y gráfica impresa con Visión Gráfica. Calcula el precio con IVA y coordina tu pedido en Chiguayante." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <title>Visión Gráfica — Cotizador Online | Chiguayante</title>
   <link rel="stylesheet" href="./cotizador.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -84,7 +85,12 @@
     #dropzone:focus-visible { outline: 3px solid #7950cb; outline-offset: 2px; }
     #btnMobileSend { padding: .75rem 1rem; font-size: .875rem; }
     #orderModal > div, #settingsModal > div { max-height: 90dvh; overflow: auto; }
-    #orderSummaryPre { overflow-wrap: anywhere; }
+    #orderSummary { overflow-wrap: anywhere; }
+    #orderDimensions li { padding: .65rem 0; border-bottom: 1px solid #e2e8f0; }
+    #orderDimensions li:last-child { border-bottom: 0; }
+    #orderDetails > div { display: flex; justify-content: space-between; gap: .75rem; }
+    #orderDetails dd { text-align: right; min-width: 0; }
+    #orderDetails dt { flex: none; }
     .vg-options > div:first-child { background: #241a46; }
     @media (min-width: 1024px) {
       .vg-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.4rem; }
@@ -555,41 +561,45 @@
   </div>
 
   <!-- Order Summary Modal -->
-  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="vg-mark" aria-hidden="true">VG</span>
-          <h3 id="orderModalTitle" class="text-base font-bold text-slate-900">Completa tu pedido</h3>
+          <h3 id="orderModalTitle" class="text-base font-bold text-slate-900">Resumen del pedido</h3>
         </div>
-        <button id="btnCloseOrder" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+        <button id="btnCloseOrder" type="button" aria-label="Cerrar resumen del pedido" class="text-slate-400 hover:text-slate-600 p-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
-      <div class="p-5 space-y-3">
-        <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3">
-          <p class="text-sm font-semibold text-indigo-800">Medidas del pedido · ancho × alto</p>
-          <ul id="orderDimensions" class="job-list font-bold text-slate-900"></ul>
-        </div>
+      <div id="orderSummary" class="p-5 space-y-3">
+        <section aria-label="Trabajos del pedido" class="rounded-xl border border-slate-200 p-3">
+          <h4 class="font-bold text-slate-900">Trabajos del pedido</h4>
+          <ul id="orderDimensions"></ul>
+        </section>
+        <dl id="orderDetails" class="rounded-xl bg-slate-50 p-3 space-y-2 text-sm text-slate-800"></dl>
         <div id="originalFileBadge" class="text-xs bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl p-3"></div>
         <div id="testSendPanel" hidden class="rounded-xl border border-indigo-200 p-3 space-y-2">
           <label for="testSendToken" class="block text-sm font-semibold">Código privado de prueba</label>
           <input id="testSendToken" type="password" autocomplete="off"
             class="w-full rounded-lg border border-slate-300 px-3 py-2" />
           <button id="btnSendTestEmail" type="button"
-            class="w-full rounded-xl bg-indigo-600 px-3 py-2.5 font-bold text-white">Enviar correo PRUEBA</button>
+            class="w-full rounded-xl bg-indigo-600 px-3 py-2.5 font-bold text-white">Pagar (prueba)</button>
         </div>
         <button id="btnDownloadTestEmail" type="button" hidden
           class="w-full py-2.5 px-3 bg-indigo-600 text-white font-bold rounded-xl">
           Descargar correo de prueba con adjuntos
         </button>
         <p id="shareStatus" role="status" class="text-sm text-slate-600"></p>
-        <pre id="orderSummaryPre" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 whitespace-pre-wrap text-slate-800 font-mono max-h-52 overflow-y-auto"></pre>
         <p id="orderPendingNotice" hidden class="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-sm text-indigo-900">
-          Aquí puedes revisar tu pedido. La compra en línea está pendiente de activación.
+          Pago en línea pendiente de activación.
         </p>
+        <button id="btnPayOrder" type="button" disabled
+          class="w-full rounded-xl bg-emerald-500 px-3 py-2.5 font-bold text-slate-950">
+          Pagar
+        </button>
         <button id="btnShareDesign" type="button" hidden class="px-2 py-2 text-sm font-medium text-slate-600 underline">
           Compartir
         </button>
@@ -752,7 +762,6 @@
     const settingsModal = document.getElementById('settingsModal');
     const settingsFormBody = document.getElementById('settingsFormBody');
     const orderModal = document.getElementById('orderModal');
-    const orderSummaryPre = document.getElementById('orderSummaryPre');
     const originalFileBadge = document.getElementById('originalFileBadge');
     const btnShareDesign = document.getElementById('btnShareDesign');
     const shareStatus = document.getElementById('shareStatus');
@@ -1368,7 +1377,7 @@
       payBalanceAmount.textContent = formatCLP(order.payBalance);
     }
 
-    function buildQuoteText() {
+    function buildOrderText() {
       const q = calculateQuote();
       const order = getOrder(q);
       const name = inputClientName.value.trim() || 'No indicado';
@@ -1379,7 +1388,7 @@
         : `Despacho a domicilio (${q.zone.name}): ${inputAddress.value.trim() || 'Dirección pendiente'} ${inputAddressRef.value.trim() ? '(' + inputAddressRef.value.trim() + ')' : ''} (+${formatCLP(q.deliveryCost)})`;
 
       const lines = [
-        'COTIZACIÓN — VISIÓN GRÁFICA (Chiguayante)',
+        'PEDIDO — VISIÓN GRÁFICA (Chiguayante)',
         '=====================================',
         `Cliente: ${name} | Tel: ${phone} | Email: ${email}`,
         ...order.jobs.flatMap(({ quote, file }, index) => [
@@ -1413,7 +1422,7 @@
         `Monto simulado: ${order.pendingPrice ? 'por confirmar' : formatCLP(order.payNow) + ' CLP'}`,
         'Comprobante real: no emitido.',
         '',
-        buildQuoteText()
+        buildOrderText()
       ].join('\n');
     }
 
@@ -1507,6 +1516,58 @@
       }
     });
 
+    function renderOrderSummary(order, email) {
+      const jobs = order.jobs.map(({ quote, file }) => {
+        const item = document.createElement('li');
+        const product = document.createElement('p');
+        product.className = 'font-bold text-slate-900';
+        product.textContent = quote.mat.name;
+        const dimensions = document.createElement('p');
+        dimensions.className = 'text-sm text-slate-700';
+        dimensions.textContent = `${quote.wCm} × ${quote.hCm} cm (ancho × alto) · ${quote.qty} unid.`;
+        const original = document.createElement('p');
+        original.className = 'text-sm text-slate-700';
+        original.textContent = `Archivo: ${file?.name ?? 'Pendiente'}`;
+        const price = document.createElement('p');
+        price.className = 'text-sm font-semibold text-slate-900';
+        price.textContent = quote.pendingPrice ? 'Precio por confirmar' : `${formatCLP(Math.round(quote.netSubtotal + quote.ivaAmount))} con IVA`;
+        item.append(product, dimensions, original, price);
+        if (quote.eyelets.length || quote.mat.id === 'one_way_vision') {
+          const note = document.createElement('p');
+          note.className = 'text-sm text-slate-600';
+          note.textContent = quote.eyelets.length ? `${quote.eyelets.length} ojetillos por unidad` : 'Instalación se cotiza aparte.';
+          item.append(note);
+        }
+        return item;
+      });
+      document.getElementById('orderDimensions').replaceChildren(...jobs);
+
+      const delivery = calculateQuote();
+      const fields = [
+        ['Cliente', inputClientName.value.trim()],
+        ['Teléfono', inputClientPhone.value.trim()],
+        ['Correo', email],
+        ['Entrega', state.deliveryMode === 'pickup' ? 'Retiro en Los Castaños 356, Chiguayante' : `${inputAddress.value.trim()}, ${delivery.zone.name}${inputAddressRef.value.trim() ? ' · ' + inputAddressRef.value.trim() : ''}`],
+        ['Reparto', formatCLP(delivery.deliveryCost)],
+        ['Total con IVA', order.pendingPrice ? 'Por confirmar' : formatCLP(order.grandTotal)],
+        ...(!order.pendingPrice ? [
+          [state.payMode === '50' ? 'Abono (50%)' : 'Pago (100%)', formatCLP(order.payNow)],
+          ...(state.payMode === '50' ? [['Saldo', formatCLP(order.payBalance)]] : [])
+        ] : [])
+      ];
+      const details = fields.filter(([, value]) => value).map(([label, value]) => {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        term.className = 'font-semibold';
+        term.textContent = label;
+        const description = document.createElement('dd');
+        description.textContent = value;
+        row.append(term, description);
+        return row;
+      });
+      document.getElementById('orderDetails').replaceChildren(...details);
+    }
+
     function openOrderModal() {
       if (!state.jobs.length || state.editingJob) return;
       const email = inputClientEmail.value.trim();
@@ -1521,20 +1582,16 @@
         inputAddress.focus();
         return;
       }
-      const text = buildQuoteText();
-      const { jobs } = getOrder();
-      const rows = jobs.map(({ quote }) => {
-        const row = document.createElement('li');
-        row.textContent = describeJob(quote);
-        return row;
-      });
-      document.getElementById('orderDimensions').replaceChildren(...rows);
-      document.getElementById('orderModalTitle').textContent = testMode ? 'Compra de prueba' : 'Completa tu pedido';
+      const text = buildOrderText();
+      const order = getOrder();
+      const { jobs } = order;
+      renderOrderSummary(order, email);
+      document.getElementById('orderModalTitle').textContent = testMode ? 'Resumen del pedido · Prueba' : 'Resumen del pedido';
       document.getElementById('orderPendingNotice').hidden = testMode;
-      orderSummaryPre.textContent = testMode ? buildTestEmail() : text;
+      document.getElementById('btnPayOrder').hidden = testMode;
       if (testMode) {
         const filesSignature = jobs.map(({ file }) => file ? [file.name, file.size, file.lastModified] : null);
-        const signature = JSON.stringify([orderSummaryPre.textContent, filesSignature]);
+        const signature = JSON.stringify([buildTestEmail(), filesSignature]);
         if (testOrderSignature !== signature) {
           testOrderSignature = signature;
           testAttemptId = null;
@@ -1546,20 +1603,21 @@
       btnShareDesign.hidden = testMode || !canShareFiles;
       btnDownloadTestEmail.hidden = !testMode;
       document.getElementById('testSendPanel').hidden = !testMode;
-      btnSendTestEmail.disabled = testEmailSent;
-      shareStatus.textContent = '';
+      btnSendTestEmail.disabled = testEmailSent || order.pendingPrice;
+      shareStatus.textContent = testMode && order.pendingPrice ? 'Confirma el precio del pedido antes de simular el pago.' : '';
       originalFileBadge.hidden = !testMode;
       originalFileBadge.textContent = testMode
         ? `Prueba con ${files.length} archivo(s) adjunto(s). El envío va a visiongrafic@gmail.com y el pago es simulado.`
         : '';
 
       orderModal.classList.remove('hidden');
+      document.getElementById('btnCloseOrder').focus();
     }
 
     btnShareDesign.addEventListener('click', async () => {
       const files = getOrder().jobs.map(job => job.file).filter(Boolean);
       if (!files.length) return;
-      const payload = { files, text: buildQuoteText() };
+      const payload = { files, text: buildOrderText() };
       try {
         if (!navigator.canShare?.(payload)) {
           shareStatus.textContent = 'Abre WhatsApp o correo y adjunta el diseño antes de enviar.';

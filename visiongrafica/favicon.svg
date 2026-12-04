@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="29" fill="#fff" stroke="#ce6757" stroke-width="4"/>
+  <path d="M12 45a24 24 0 0 0 40 0" fill="none" stroke="#79c8c1" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 10h12l-7 10h8L27 34l5-12h-8z" fill="#b88b30"/>
+  <text x="32" y="46" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#133363">VG</text>
+</svg>
