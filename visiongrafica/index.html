@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Cotiza lienzos, vinilos y gráfica impresa con Visión Gráfica. Calcula el precio con IVA y coordina tu pedido en Chiguayante." />
+  <title>Visión Gráfica — Cotizador Online | Chiguayante</title>
+  <link rel="stylesheet" href="./cotizador.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .checkerboard {
+      background-color: #f1f5f9;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    [hidden] { display: none !important; }
+    body { background: #f4f3f8; color: #17172c; }
+    header { background: #fff; }
+    .vg-mark {
+      display: inline-grid; place-items: center; flex: none;
+      width: 2.65rem; height: 2.65rem; border-radius: .8rem;
+      color: #fff; background: linear-gradient(145deg, #372074, #6c3bd0);
+      box-shadow: inset 0 -3px 0 #89e5cd;
+      font-size: .95rem; font-weight: 800; letter-spacing: -.08em;
+    }
+    .vg-wordmark { color: #17172c; font-weight: 800; letter-spacing: -.035em; }
+    .vg-intro {
+      background: radial-gradient(ellipse at top right, #55349a, transparent 68%), #17162d;
+      border-radius: 1.4rem; color: white; margin-bottom: 1.25rem;
+      padding: clamp(1.3rem, 4vw, 3rem);
+    }
+    .vg-intro p { margin: 0 0 .5rem; color: #9cebd8; font-size: .875rem; font-weight: 700; }
+    .vg-intro h1 { font-size: clamp(2rem, 5vw, 3.7rem); line-height: 1.04; letter-spacing: -.06em; font-weight: 800; margin: 0 0 .8rem; }
+    .vg-intro div { color: #e3dff1; max-width: 38rem; }
+    .vg-layout { display: grid; gap: 1rem; align-items: start; }
+    .vg-layout section { min-width: 0; }
+    .vg-layout h2 { font-size: 1rem; letter-spacing: -.02em; }
+    .vg-layout label { font-size: .875rem; }
+    .vg-layout input:not([type=checkbox]), .vg-layout select { font-size: 1rem; min-height: 2.65rem; }
+    #dropzone { background: #f7f4ff; border-color: #c8b9eb; }
+    #dropzone:focus-visible { outline: 3px solid #7950cb; outline-offset: 2px; }
+    #btnMobileSend { padding: .75rem 1rem; font-size: .875rem; }
+    #orderModal > div, #settingsModal > div { max-height: 90dvh; overflow: auto; }
+    #orderSummaryPre { overflow-wrap: anywhere; }
+    .vg-options > div:first-child { background: #241a46; }
+    @media (min-width: 1024px) {
+      .vg-layout { grid-template-columns: 1.05fr 1fr; gap: 1.4rem; }
+      .vg-options { grid-column: 2; grid-row: 1; }
+      .vg-preview { grid-column: 1; grid-row: 1; position: sticky; top: 5.25rem; }
+    }
+    @media (max-width: 1023px) {
+      .vg-options { display: contents; }
+      .vg-layout .vg-options > div { margin-top: 0; }
+      .vg-price { grid-row: 1; }
+      .vg-measures { grid-row: 2; }
+      .vg-materials { grid-row: 3; }
+      .vg-finishing { grid-row: 4; }
+      .vg-preview { grid-row: 5; }
+      .vg-delivery { grid-row: 6; }
+      .vg-summary { grid-row: 7; }
+      .vg-preview .checkerboard { min-height: 0; }
+      .vg-intro { margin-bottom: .8rem; }
+      #btnMobileSend { margin-bottom: env(safe-area-inset-bottom, 0px); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 lg:pb-0">
+
+  <!-- Header with Logo, Socials & Instant Final Price -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="vg-mark" aria-hidden="true">VG</span>
+        <div class="min-w-0">
+          <p class="vg-wordmark">Visión Gráfica</p>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">Los Castaños 356, Chiguayante</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://www.facebook.com/visiongrafica.conce/" target="_blank" rel="noopener noreferrer"
+          class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
+          </svg>
+          <span>Facebook</span>
+        </a>
+
+        <!-- Live Final Value Pill -->
+        <div class="hidden sm:flex items-center gap-2 bg-slate-900 text-white px-3.5 py-1.5 rounded-xl shadow-sm">
+          <span class="text-[11px] text-slate-300 font-medium">Valor final:</span>
+          <span id="headerLiveTotal" class="text-sm font-extrabold text-emerald-400">$10.710</span>
+        </div>
+
+        <button id="btnOpenSettings" hidden type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Precios</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
+    <div class="vg-intro">
+      <p>Impresión digital en Chiguayante</p>
+      <h1>Cotiza tu impresión</h1>
+      <div>Parte con 1 × 1 m, elige el material y revisa el precio con IVA al instante.</div>
+    </div>
+    <div class="vg-layout">
+
+      <!-- Right Column: Dimensions, Material, Eyelets & Instant Summary (5 cols) -->
+      <section class="vg-options space-y-5">
+
+        <!-- Instant Value Banner -->
+        <div class="vg-price bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-4 shadow-md flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-indigo-200 font-semibold">Total estimado</p>
+            <p id="instantSubtext" class="text-xs text-slate-300 mt-0.5">Neto $9.000 + IVA • 1 unid.</p>
+          </div>
+          <div class="text-right">
+            <span id="instantFinalPrice" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">$10.710</span>
+            <span class="block text-[10px] text-slate-300">IVA incluido (CLP)</span>
+          </div>
+        </div>
+
+        <!-- Step 2: Dimensions -->
+        <div class="vg-measures bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-900">Medidas de impresión</h2>
+            <button id="btnLockRatio" type="button"
+              class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span id="lockLabel">Proporción bloqueada</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="inputWidth" class="block text-xs font-medium text-slate-600 mb-1">Ancho (cm)</label>
+              <input id="inputWidth" type="number" min="5" max="1000" step="0.5" value="100"
+                class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+            <div>
+              <label for="inputHeight" class="block text-xs font-medium text-slate-600 mb-1">Alto (cm)</label>
+              <input id="inputHeight" type="number" min="5" max="1000" step="0.5" value="100"
+                class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnFitOneSqm" type="button"
+              class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-sm">
+              Ajustar a 1 m²
+            </button>
+            <button type="button" data-preset-width="50" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">50 cm</button>
+            <button type="button" data-preset-width="100" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">100 cm</button>
+            <button type="button" data-preset-width="150" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">150 cm</button>
+            <button type="button" data-preset-width="200" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">200 cm</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Material -->
+        <div class="vg-materials bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <h2 class="text-sm font-bold text-slate-900">Material</h2>
+          <div id="materialList" class="space-y-2"></div>
+        </div>
+
+        <!-- Step 4: Ojetillos (OFF by default) -->
+        <div id="eyeletsCard" class="vg-finishing bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Ojetillos (opcional)</h2>
+              <p class="text-xs text-slate-500">Actívalo si necesitas argollas metálicas para colgar tu lienzo.</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="toggleEyelets" type="checkbox" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+
+          <div id="eyeletsDisabledNote" class="hidden text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            Los ojetillos están disponibles únicamente para materiales tipo <strong>Lienzo</strong> (PVC o Mesh).
+          </div>
+
+          <div id="eyeletsOptions" class="hidden space-y-3 pt-1 border-t border-slate-100">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="selectEyeletSpacing" class="block text-xs font-medium text-slate-600 mb-1">Separación</label>
+                <select id="selectEyeletSpacing" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="30">Cada 30 cm</option>
+                  <option value="50" selected>Cada 50 cm</option>
+                  <option value="corners">Solo 4 esquinas</option>
+                </select>
+              </div>
+              <div>
+                <label for="selectEyeletPlacement" class="block text-xs font-medium text-slate-600 mb-1">Ubicación</label>
+                <select id="selectEyeletPlacement" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="all" selected>Todo el contorno</option>
+                  <option value="top_bottom">Solo arriba y abajo</option>
+                  <option value="sides">Solo laterales</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs bg-amber-50 text-amber-900 border border-amber-200 rounded-xl px-3 py-2">
+              <span id="eyeletsCountText">0 ojetillos calculados</span>
+              <span id="eyeletsExtraPriceText" class="font-semibold">+$0 + IVA</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Delivery & Contact Info -->
+        <div class="vg-delivery bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <h2 class="text-sm font-bold text-slate-900">Entrega y contacto</h2>
+
+          <!-- Pickup vs Delivery -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="btnModePickup" aria-pressed="true" type="button"
+              class="text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-900">Retiro en taller</span>
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Gratis</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">Los Castaños 356, Chiguayante</p>
+            </button>
+
+            <button id="btnModeDelivery" aria-pressed="false" type="button"
+              class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-900">Reparto a domicilio</span>
+                <span id="deliveryPreviewBadge" class="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full">Desde $3.500</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Calculado desde Los Castaños 356</p>
+            </button>
+          </div>
+
+          <!-- Delivery Zone & Address -->
+          <div id="deliveryFields" class="hidden space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <label for="selectZone" class="block text-xs font-semibold text-slate-700 mb-1">Comuna / Sector (desde Los Castaños 356)</label>
+              <select id="selectZone" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="inputAddress" class="block text-xs font-medium text-slate-600 mb-1">Dirección de entrega *</label>
+                <input id="inputAddress" type="text" placeholder="Ej: Av. Manuel Rodríguez 450"
+                  class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="inputAddressRef" class="block text-xs font-medium text-slate-600 mb-1">Depto / Casa / Referencia</label>
+                <input id="inputAddressRef" type="text" placeholder="Ej: Casa esquina, portón gris"
+                  class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Client Contact Fields -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="inputClientName" class="block text-xs font-medium text-slate-600 mb-1">Tu nombre</label>
+              <input id="inputClientName" type="text" placeholder="Ej: Camila Rojas"
+                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+            <div>
+              <label for="inputClientPhone" class="block text-xs font-medium text-slate-600 mb-1">WhatsApp / Teléfono</label>
+              <input id="inputClientPhone" type="tel" placeholder="+56 9 1234 5678"
+                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+            <div>
+              <label for="inputClientEmail" class="block text-xs font-medium text-slate-600 mb-1">Correo electrónico</label>
+              <input id="inputClientEmail" type="email" placeholder="cliente@correo.cl"
+                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6: Detailed Summary, Deposit & Submit -->
+        <div class="vg-summary bg-slate-900 text-white rounded-2xl shadow-md p-5 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-sm font-bold text-slate-100">Detalle de cotización</span>
+            <div class="flex items-center gap-2">
+              <label for="inputQty" class="text-xs text-slate-300">Cantidad:</label>
+              <input id="inputQty" type="number" min="1" max="500" value="1"
+                class="w-16 px-2 py-1 text-sm font-semibold text-center bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-xs sm:text-sm border-t border-slate-800 pt-3">
+            <div class="flex justify-between text-slate-300 gap-2">
+              <span id="summaryMaterialLabel">Lienzo PVC 13 oz ($9.000 + IVA/m²) • 1,00 m²</span>
+              <span id="summaryPrintNet" class="font-medium text-white shrink-0">$9.000</span>
+            </div>
+            <div id="summaryEyeletsRow" class="hidden flex justify-between text-amber-300">
+              <span id="summaryEyeletsLabel">Ojetillos (0 unid.)</span>
+              <span id="summaryEyeletsNet" class="font-medium">+$0</span>
+            </div>
+            <div id="summaryMinRow" class="hidden flex justify-between text-indigo-300">
+              <span>Mínimo de producción aplicado</span>
+              <span>Sí</span>
+            </div>
+            <div class="flex justify-between text-slate-300 pt-1 border-t border-slate-800/80">
+              <span>Subtotal neto impresión</span>
+              <span id="summaryNetSubtotal" class="font-medium text-white">$9.000</span>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>IVA (19%)</span>
+              <span id="summaryIva" class="font-medium text-white">$1.710</span>
+            </div>
+            <div id="summaryDeliveryRow" class="hidden flex justify-between text-cyan-300">
+              <span id="summaryDeliveryLabel">Despacho a domicilio</span>
+              <span id="summaryDeliveryCost" class="font-medium">+$3.500</span>
+            </div>
+            <div class="flex justify-between items-baseline border-t border-slate-800 pt-3 mt-2">
+              <span class="text-base font-bold text-white">Total final</span>
+              <span id="summaryTotal" class="text-2xl font-extrabold text-emerald-400">$10.710</span>
+            </div>
+          </div>
+
+          <!-- Payment Mode (50% Deposit vs 100%) -->
+          <div class="bg-slate-800/90 rounded-xl p-3 space-y-2 border border-slate-700">
+            <p class="text-xs font-semibold text-slate-200">Modalidad de pago / compromiso:</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnPay50" type="button"
+                class="py-2 px-2.5 rounded-lg text-xs font-semibold border border-emerald-400 bg-emerald-500/20 text-emerald-200 transition-colors">
+                Abonar 50% ahora
+              </button>
+              <button id="btnPay100" type="button"
+                class="py-2 px-2.5 rounded-lg text-xs font-semibold border border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors">
+                Pagar 100% ahora
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1">
+              <span id="payNowLabel" class="text-slate-300">Abono inicial (50%):</span>
+              <span id="payNowAmount" class="font-bold text-emerald-400">$3.572</span>
+            </div>
+            <div id="payBalanceRow" class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Saldo contra entrega/retiro:</span>
+              <span id="payBalanceAmount">$3.572</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button id="btnCopyQuote" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copiar cotización</span>
+            </button>
+            <button id="btnSendOrder" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              </svg>
+              <span>Revisar cotización</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+      <!-- Left Column: Upload, Preview & Contact (7 cols) -->
+      <section class="vg-preview space-y-5">
+
+        <!-- Step 1: Upload / Dropzone -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Agrega tu diseño (opcional)</h2>
+              <p class="text-xs text-slate-500">Puedes cotizar sin archivo. Al cargarlo, podrás ver su proporción y revisar la resolución.</p>
+            </div>
+            <button id="btnLoadSample" type="button"
+              class="text-xs font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 rounded-lg transition-colors">
+              Usar ejemplo
+            </button>
+          </div>
+
+          <div id="dropzone" role="button" tabindex="0" aria-label="Seleccionar imagen"
+            class="border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl p-4 text-center cursor-pointer transition-colors bg-slate-50/70">
+            <input id="fileInput" type="file" accept="image/*" class="hidden" />
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+              </div>
+              <div class="text-center sm:text-left min-w-0">
+                <p class="text-sm font-medium text-slate-700">
+                  Arrastra tu archivo aquí o <span class="text-indigo-600 underline">haz clic para subir</span>
+                </p>
+                <p id="fileMeta" class="text-xs text-slate-500 mt-0.5 truncate">PNG, JPG, WEBP — Cargando ejemplo...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Preview Canvas -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-slate-900">Vista previa de impresión</h2>
+              <span id="eyeletBadge" class="hidden text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                Con ojetillos
+              </span>
+            </div>
+            <div id="qualityBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>Calidad óptima</span>
+            </div>
+          </div>
+
+          <div class="checkerboard rounded-xl border border-slate-200 p-4 sm:p-6 flex items-center justify-center min-h-[280px] sm:min-h-[360px] relative overflow-hidden">
+            <canvas id="previewCanvas" class="w-full max-w-[620px] h-auto block mx-auto"></canvas>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span id="previewDimensionsText">Medidas: 100 × 100 cm (1,00 m²)</span>
+            <span id="previewResolutionText">Resolución estimada: 38 DPI</span>
+          </div>
+
+          <!-- Low Resolution Warning Banner -->
+          <div id="lowResWarning" class="hidden mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div>
+              <p class="font-bold text-rose-800">¡Atención! Resolución muy baja para este tamaño</p>
+              <p id="lowResWarningText" class="mt-0.5 text-rose-700 leading-relaxed">
+                Tu imagen podría verse borrosa o pixelada al imprimirla en estas medidas. Te recomendamos elegir un tamaño más pequeño o enviarnos un archivo de mayor calidad.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer with Social & Contact Links -->
+  <footer class="bg-white border-t border-slate-200 mt-8 py-5">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-900">Visión Gráfica</span>
+        <span>•</span>
+        <span>Los Castaños 356, Chiguayante</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="https://www.facebook.com/visiongrafica.conce/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">
+          Facebook: /visiongrafica.conce
+        </a>
+        <a id="footerEmailLink" href="mailto:visiongrafic@gmail.com" class="text-slate-700 hover:text-indigo-600 font-medium">
+          visiongrafic@gmail.com
+        </a>
+        <a id="footerWhatsappLink" href="https://wa.me/56979801949" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline font-semibold">
+          WhatsApp: +56 9 7980 1949
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Mobile Bottom Price Bar -->
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900 text-white border-t border-slate-800 px-4 py-2.5 flex items-center justify-between gap-3">
+    <div>
+      <span class="block text-[10px] text-slate-400 uppercase font-semibold">Total final (IVA incl.)</span>
+      <span id="mobileLiveTotal" class="text-lg font-extrabold text-emerald-400">$10.710</span>
+    </div>
+    <button id="btnMobileSend" type="button"
+      class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">
+      Revisar cotización
+    </button>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Configurar precios y contacto</h3>
+        <button id="btnCloseSettings" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto" id="settingsFormBody"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button id="btnResetPrices" type="button" class="text-xs font-medium text-slate-600 hover:text-slate-900">Restaurar valores</button>
+        <button id="btnSaveSettings" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition-colors">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Summary Modal -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="vg-mark" aria-hidden="true">VG</span>
+          <h3 class="text-base font-bold text-slate-900">Comparte tu cotización</h3>
+        </div>
+        <button id="btnCloseOrder" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div id="originalFileBadge" class="text-xs bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl p-3"></div>
+        <pre id="orderSummaryPre" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 whitespace-pre-wrap text-slate-800 font-mono max-h-52 overflow-y-auto"></pre>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <a id="btnWhatsappOrder" href="#" target="_blank" rel="noopener noreferrer"
+            class="w-full py-2.5 px-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl text-center transition-colors">
+            Enviar por WhatsApp
+          </a>
+          <a id="btnMailtoOrder" href="#"
+            class="w-full py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl text-center transition-colors">
+            Enviar por Correo
+          </a>
+        </div>
+        <button id="btnCopyOrderModal" type="button"
+          class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl transition-colors">
+          Copiar texto del pedido
+        </button>
+        <p class="text-[11px] text-slate-500 leading-snug">
+          Al enviar por WhatsApp o correo, adjunta tu archivo original en tamaño real para asegurar la máxima calidad de impresión.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-16 lg:bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700"></div>
+
+  <script>
+    const IVA_RATE = 0.19;
+
+    const DEFAULT_MATERIALS = [
+      { id: 'lienzo_pvc', name: 'Lienzo PVC 13 oz', desc: 'Ideal para exteriores, pendones y letreros.', netPricePerSqm: 9000, supportsEyelets: true },
+      { id: 'lienzo_mesh', name: 'Lienzo Mesh Microperforado', desc: 'Deja pasar el viento, ideal para rejas y fachadas.', netPricePerSqm: 10500, supportsEyelets: true },
+      { id: 'vinilo', name: 'Vinilo Adhesivo', desc: 'Para vidrios, muros lisos, vehículos y gráficas.', netPricePerSqm: 9000, supportsEyelets: false },
+      { id: 'papel_foto', name: 'Papel Fotográfico / Sintético', desc: 'Alta definición para cuadros o pendones roller.', netPricePerSqm: 12000, supportsEyelets: false },
+      { id: 'sintra', name: 'Placa Sintra / PVC 3mm', desc: 'Rígido y liviano para señalética interior/exterior.', netPricePerSqm: 19000, supportsEyelets: false }
+    ];
+
+    const DEFAULT_ZONES = [
+      { id: 'chiguayante', name: 'Chiguayante (Centro / Lonco / Valle La Piedra)', price: 3500 },
+      { id: 'concepcion', name: 'Concepción (Centro / Pedro de Valdivia / Collao)', price: 5000 },
+      { id: 'san_pedro', name: 'San Pedro de la Paz / Hualqui', price: 5500 },
+      { id: 'talcahuano', name: 'Talcahuano / Hualpén', price: 6500 },
+      { id: 'penco_coronel', name: 'Penco / Lirquén / Coronel', price: 8500 }
+    ];
+
+    const DEFAULT_CONFIG = {
+      shopEmail: 'visiongrafic@gmail.com',
+      shopWhatsapp: '56979801949',
+      eyeletNetPrice: 420,
+      minOrderNetPrice: 4202,
+      materials: JSON.parse(JSON.stringify(DEFAULT_MATERIALS)),
+      zones: JSON.parse(JSON.stringify(DEFAULT_ZONES))
+    };
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem('vg_cotizador_config_v3');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.materials) && Array.isArray(parsed.zones)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    function saveConfig(cfg) {
+      try {
+        localStorage.setItem('vg_cotizador_config_v3', JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    const state = {
+      config: loadConfig(),
+      image: null,
+      originalFile: null,
+      fileName: 'ejemplo_vision_grafica.png',
+      fileSizeMB: null,
+      naturalWidth: 1500,
+      naturalHeight: 1500,
+      aspectRatio: 1,
+      widthCm: 100,
+      heightCm: 100,
+      lockRatio: true,
+      selectedMaterialId: 'lienzo_pvc',
+      eyeletsEnabled: false, // Sin ojetillos por defecto
+      eyeletSpacing: '50',
+      eyeletPlacement: 'all',
+      qty: 1,
+      deliveryMode: 'pickup',
+      selectedZoneId: 'chiguayante',
+      payMode: '50'
+    };
+
+    // DOM refs
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const fileMeta = document.getElementById('fileMeta');
+    const btnLoadSample = document.getElementById('btnLoadSample');
+    const previewCanvas = document.getElementById('previewCanvas');
+    const ctx = previewCanvas.getContext('2d');
+    const previewDimensionsText = document.getElementById('previewDimensionsText');
+    const previewResolutionText = document.getElementById('previewResolutionText');
+    const qualityBadge = document.getElementById('qualityBadge');
+    const lowResWarning = document.getElementById('lowResWarning');
+    const lowResWarningText = document.getElementById('lowResWarningText');
+    const eyeletBadge = document.getElementById('eyeletBadge');
+
+    const headerLiveTotal = document.getElementById('headerLiveTotal');
+    const instantFinalPrice = document.getElementById('instantFinalPrice');
+    const instantSubtext = document.getElementById('instantSubtext');
+    const mobileLiveTotal = document.getElementById('mobileLiveTotal');
+
+    const inputWidth = document.getElementById('inputWidth');
+    const inputHeight = document.getElementById('inputHeight');
+    const btnLockRatio = document.getElementById('btnLockRatio');
+    const lockLabel = document.getElementById('lockLabel');
+    const btnFitOneSqm = document.getElementById('btnFitOneSqm');
+    const materialList = document.getElementById('materialList');
+
+    const toggleEyelets = document.getElementById('toggleEyelets');
+    const eyeletsOptions = document.getElementById('eyeletsOptions');
+    const eyeletsDisabledNote = document.getElementById('eyeletsDisabledNote');
+    const selectEyeletSpacing = document.getElementById('selectEyeletSpacing');
+    const selectEyeletPlacement = document.getElementById('selectEyeletPlacement');
+    const eyeletsCountText = document.getElementById('eyeletsCountText');
+    const eyeletsExtraPriceText = document.getElementById('eyeletsExtraPriceText');
+
+    const btnModePickup = document.getElementById('btnModePickup');
+    const btnModeDelivery = document.getElementById('btnModeDelivery');
+    const deliveryFields = document.getElementById('deliveryFields');
+    const selectZone = document.getElementById('selectZone');
+    const deliveryPreviewBadge = document.getElementById('deliveryPreviewBadge');
+    const inputAddress = document.getElementById('inputAddress');
+    const inputAddressRef = document.getElementById('inputAddressRef');
+    const inputClientName = document.getElementById('inputClientName');
+    const inputClientPhone = document.getElementById('inputClientPhone');
+    const inputClientEmail = document.getElementById('inputClientEmail');
+
+    const inputQty = document.getElementById('inputQty');
+    const summaryMaterialLabel = document.getElementById('summaryMaterialLabel');
+    const summaryPrintNet = document.getElementById('summaryPrintNet');
+    const summaryEyeletsRow = document.getElementById('summaryEyeletsRow');
+    const summaryEyeletsLabel = document.getElementById('summaryEyeletsLabel');
+    const summaryEyeletsNet = document.getElementById('summaryEyeletsNet');
+    const summaryMinRow = document.getElementById('summaryMinRow');
+    const summaryNetSubtotal = document.getElementById('summaryNetSubtotal');
+    const summaryIva = document.getElementById('summaryIva');
+    const summaryDeliveryRow = document.getElementById('summaryDeliveryRow');
+    const summaryDeliveryLabel = document.getElementById('summaryDeliveryLabel');
+    const summaryDeliveryCost = document.getElementById('summaryDeliveryCost');
+    const summaryTotal = document.getElementById('summaryTotal');
+
+    const btnPay50 = document.getElementById('btnPay50');
+    const btnPay100 = document.getElementById('btnPay100');
+    const payNowLabel = document.getElementById('payNowLabel');
+    const payNowAmount = document.getElementById('payNowAmount');
+    const payBalanceRow = document.getElementById('payBalanceRow');
+    const payBalanceAmount = document.getElementById('payBalanceAmount');
+
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsFormBody = document.getElementById('settingsFormBody');
+    const orderModal = document.getElementById('orderModal');
+    const orderSummaryPre = document.getElementById('orderSummaryPre');
+    const originalFileBadge = document.getElementById('originalFileBadge');
+    const btnMailtoOrder = document.getElementById('btnMailtoOrder');
+    const btnWhatsappOrder = document.getElementById('btnWhatsappOrder');
+    const footerEmailLink = document.getElementById('footerEmailLink');
+    const footerWhatsappLink = document.getElementById('footerWhatsappLink');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2800);
+    }
+
+    function formatCLP(num) {
+      return '$' + Math.round(num).toLocaleString('es-CL');
+    }
+
+    function createSampleImage() {
+      const off = document.createElement('canvas');
+      off.width = 1500;
+      off.height = 1500;
+      const octx = off.getContext('2d');
+
+      const grad = octx.createLinearGradient(0, 0, 1500, 1500);
+      grad.addColorStop(0, '#11162d');
+      grad.addColorStop(0.58, '#2b2255');
+      grad.addColorStop(1, '#57349e');
+      octx.fillStyle = grad;
+      octx.fillRect(0, 0, 1500, 1500);
+
+      octx.fillStyle = 'rgba(255,255,255,0.07)';
+      octx.beginPath();
+      octx.arc(1250, 220, 260, 0, Math.PI * 2);
+      octx.fill();
+      octx.beginPath();
+      octx.arc(240, 820, 200, 0, Math.PI * 2);
+      octx.fill();
+
+      octx.fillStyle = '#2dd4bf';
+      octx.fillRect(120, 545, 110, 14);
+
+      octx.fillStyle = '#ffffff';
+      octx.font = '800 84px Inter, sans-serif';
+      octx.fillText('VISIÓN GRÁFICA', 120, 710);
+
+      octx.fillStyle = '#cbd5e1';
+      octx.font = '500 38px Inter, sans-serif';
+      octx.fillText('Chiguayante • Impresión Digital y Lienzos', 120, 805);
+
+      octx.fillStyle = '#fbbf24';
+      octx.font = '700 34px Inter, sans-serif';
+      octx.fillText('DISEÑO DE EJEMPLO', 120, 1150);
+
+      state.image = off;
+      state.originalFile = null;
+      state.fileName = 'ejemplo_vision_grafica.png';
+      state.fileSizeMB = null;
+      state.naturalWidth = off.width;
+      state.naturalHeight = off.height;
+      state.aspectRatio = 1;
+      state.lockRatio = true;
+      state.widthCm = 100;
+      state.heightCm = 100;
+      syncDimensionInputs();
+      updateAll();
+    }
+
+    function handleFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Por favor selecciona un archivo de imagen válido.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.image = img;
+          state.originalFile = file;
+          state.fileName = file.name;
+          state.fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+          state.naturalWidth = img.naturalWidth || 1000;
+          state.naturalHeight = img.naturalHeight || 1000;
+          state.aspectRatio = state.naturalWidth / state.naturalHeight;
+          state.lockRatio = true;
+
+          let suggestedW = Math.round(state.naturalWidth / 15);
+          if (suggestedW < 40) suggestedW = 60;
+          if (suggestedW > 200) suggestedW = 150;
+          state.widthCm = suggestedW;
+          state.heightCm = Number((suggestedW / state.aspectRatio).toFixed(1));
+
+          syncDimensionInputs();
+          updateAll();
+          showToast('Imagen cargada en tamaño real y proporción detectada.');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function syncDimensionInputs() {
+      inputWidth.value = state.widthCm;
+      inputHeight.value = state.heightCm;
+    }
+
+    function getSelectedMaterial() {
+      return state.config.materials.find(m => m.id === state.selectedMaterialId) || state.config.materials[0];
+    }
+
+    function getSelectedZone() {
+      return state.config.zones.find(z => z.id === state.selectedZoneId) || state.config.zones[0];
+    }
+
+    function computeEyeletPositions(wCm, hCm) {
+      const mat = getSelectedMaterial();
+      if (!mat.supportsEyelets || !state.eyeletsEnabled) return [];
+
+      const placement = state.eyeletPlacement;
+      const spacing = state.eyeletSpacing;
+      const pts = [];
+
+      function edgePoints(lengthCm) {
+        if (spacing === 'corners') return [0, 1];
+        const step = Number(spacing);
+        const count = Math.max(2, Math.floor(lengthCm / step) + 1);
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          arr.push(i / (count - 1));
+        }
+        return arr;
+      }
+
+      const topBot = edgePoints(wCm);
+      const leftRight = edgePoints(hCm);
+      const seen = new Set();
+
+      function addPt(nx, ny) {
+        const key = `${nx.toFixed(4)}_${ny.toFixed(4)}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          pts.push([nx, ny]);
+        }
+      }
+
+      if (placement === 'all' || placement === 'top_bottom') {
+        topBot.forEach(t => { addPt(t, 0); addPt(t, 1); });
+      }
+      if (placement === 'all' || placement === 'sides') {
+        leftRight.forEach(t => { addPt(0, t); addPt(1, t); });
+      }
+      return pts;
+    }
+
+    function calculateQuote() {
+      const mat = getSelectedMaterial();
+      const wCm = Math.max(5, Number(state.widthCm) || 5);
+      const hCm = Math.max(5, Number(state.heightCm) || 5);
+      const qty = Math.max(1, parseInt(state.qty, 10) || 1);
+
+      const areaSqm = (wCm / 100) * (hCm / 100);
+      const printNetUnit = areaSqm * mat.netPricePerSqm;
+      const eyelets = computeEyeletPositions(wCm, hCm);
+      const eyeletNetUnit = eyelets.length * state.config.eyeletNetPrice;
+
+      let unitNet = printNetUnit + eyeletNetUnit;
+      let minApplied = false;
+      if (unitNet < state.config.minOrderNetPrice) {
+        unitNet = state.config.minOrderNetPrice;
+        minApplied = true;
+      }
+
+      const netSubtotal = unitNet * qty;
+      const ivaAmount = netSubtotal * IVA_RATE;
+      const printTotalWithIva = netSubtotal + ivaAmount;
+
+      const zone = getSelectedZone();
+      const deliveryCost = state.deliveryMode === 'delivery' ? zone.price : 0;
+      const grandTotal = Math.round(printTotalWithIva + deliveryCost);
+
+      const payNow = state.payMode === '50' ? Math.round(grandTotal * 0.5) : grandTotal;
+      const payBalance = grandTotal - payNow;
+
+      return {
+        mat, wCm, hCm, qty, areaSqm,
+        printNetTotal: printNetUnit * qty,
+        eyelets,
+        eyeletNetTotal: eyeletNetUnit * qty,
+        netSubtotal,
+        ivaAmount,
+        deliveryCost,
+        zone,
+        grandTotal,
+        payNow,
+        payBalance,
+        minApplied
+      };
+    }
+
+    function renderMaterials() {
+      materialList.innerHTML = '';
+      state.config.materials.forEach(mat => {
+        const selected = mat.id === state.selectedMaterialId;
+        const gross = Math.round(mat.netPricePerSqm * (1 + IVA_RATE));
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-3 rounded-xl border transition-all flex items-start justify-between gap-3 ${
+          selected
+            ? 'border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600'
+            : 'border-slate-200 hover:border-slate-300 bg-white'
+        }`;
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-semibold text-slate-900">${mat.name} (${formatCLP(mat.netPricePerSqm)} + IVA/m²)</span>
+              ${mat.supportsEyelets ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Admite ojetillos</span>' : ''}
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">${mat.desc}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-sm font-bold text-slate-900">${formatCLP(gross)}</span>
+            <span class="block text-[10px] text-slate-500">final / m²</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedMaterialId = mat.id;
+          updateAll();
+        });
+        materialList.appendChild(btn);
+      });
+    }
+
+    function renderZones() {
+      selectZone.innerHTML = '';
+      state.config.zones.forEach(z => {
+        const opt = document.createElement('option');
+        opt.value = z.id;
+        opt.textContent = `${z.name} — ${formatCLP(z.price)}`;
+        if (z.id === state.selectedZoneId) opt.selected = true;
+        selectZone.appendChild(opt);
+      });
+      const minZone = Math.min(...state.config.zones.map(z => z.price));
+      deliveryPreviewBadge.textContent = `Desde ${formatCLP(minZone)}`;
+    }
+
+    function renderPreview(quote) {
+      const containerW = 620;
+      const containerH = 400;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      previewCanvas.width = containerW * dpr;
+      previewCanvas.height = containerH * dpr;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, containerW, containerH);
+
+      const pad = 44;
+      const availW = containerW - pad * 2;
+      const availH = containerH - pad * 2;
+      const ratio = quote.wCm / quote.hCm;
+
+      let drawW, drawH;
+      if (availW / availH > ratio) {
+        drawH = availH;
+        drawW = drawH * ratio;
+      } else {
+        drawW = availW;
+        drawH = drawW / ratio;
+      }
+
+      const x = (containerW - drawW) / 2;
+      const y = (containerH - drawH) / 2;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, y, drawW, drawH);
+      ctx.restore();
+
+      if (state.image) {
+        ctx.drawImage(state.image, x, y, drawW, drawH);
+      }
+
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, drawW, drawH);
+
+      if (quote.eyelets.length > 0) {
+        const inset = Math.min(10, Math.max(6, Math.min(drawW, drawH) * 0.04));
+        const outerR = Math.min(6.5, Math.max(4.5, Math.min(drawW, drawH) * 0.022));
+        const innerR = outerR * 0.45;
+
+        quote.eyelets.forEach(([nx, ny]) => {
+          const cx = x + inset + nx * (drawW - inset * 2);
+          const cy = y + inset + ny * (drawH - inset * 2);
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.4)';
+          ctx.shadowBlur = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fill();
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#475569';
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+          ctx.fillStyle = '#1e293b';
+          ctx.fill();
+        });
+      }
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillText(`${quote.wCm} cm`, x + drawW / 2, y - 18);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 10);
+      ctx.lineTo(x + drawW, y - 10);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(x - 20, y + drawH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(`${quote.hCm} cm`, 0, 0);
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y);
+      ctx.lineTo(x - 10, y + drawH);
+      ctx.stroke();
+    }
+
+    function updateQualityIndicator(quote) {
+      const dpiW = state.naturalWidth / (quote.wCm / 2.54);
+      const dpiH = state.naturalHeight / (quote.hCm / 2.54);
+      const minDpi = Math.round(Math.min(dpiW, dpiH));
+
+      previewResolutionText.textContent = `Resolución estimada: ${minDpi} DPI`;
+
+      if (minDpi >= 72) {
+        qualityBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
+        qualityBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Calidad óptima</span>';
+        lowResWarning.classList.add('hidden');
+      } else if (minDpi >= 35) {
+        qualityBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700';
+        qualityBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Calidad media (vista a distancia)</span>';
+        lowResWarning.classList.add('hidden');
+      } else {
+        qualityBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-rose-50 text-rose-700';
+        qualityBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Resolución muy baja</span>';
+        lowResWarning.classList.remove('hidden');
+        lowResWarningText.textContent = `Para ${quote.wCm} × ${quote.hCm} cm tu imagen queda en ${minDpi} DPI (${state.naturalWidth}×${state.naturalHeight} px). Podría verse pixelada de cerca; te sugerimos achicar las medidas o enviarnos una imagen de mayor resolución.`;
+      }
+    }
+
+    function updateAll() {
+      const quote = calculateQuote();
+      const ratioLabel = Math.abs(state.aspectRatio - 1) < 0.02 ? '1:1 (Cuadrada)' : `${state.aspectRatio.toFixed(2)}:1`;
+      const sizeStr = state.fileSizeMB ? ` • ${state.fileSizeMB} MB` : '';
+      fileMeta.textContent = `${state.fileName} • ${state.naturalWidth} × ${state.naturalHeight} px (${ratioLabel})${sizeStr}`;
+
+      footerEmailLink.textContent = state.config.shopEmail;
+      footerEmailLink.href = `mailto:${state.config.shopEmail}`;
+      footerWhatsappLink.href = `https://wa.me/${state.config.shopWhatsapp}`;
+
+      if (state.lockRatio) {
+        btnLockRatio.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 transition-colors';
+        lockLabel.textContent = 'Proporción bloqueada';
+      } else {
+        btnLockRatio.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200 transition-colors';
+        lockLabel.textContent = 'Medida libre';
+      }
+
+      renderMaterials();
+      renderZones();
+
+      toggleEyelets.checked = state.eyeletsEnabled;
+      toggleEyelets.disabled = !quote.mat.supportsEyelets;
+
+      if (!quote.mat.supportsEyelets) {
+        eyeletsDisabledNote.classList.remove('hidden');
+        eyeletsOptions.classList.add('hidden');
+        eyeletBadge.classList.add('hidden');
+      } else {
+        eyeletsDisabledNote.classList.add('hidden');
+        if (state.eyeletsEnabled) {
+          eyeletsOptions.classList.remove('hidden');
+          eyeletBadge.classList.remove('hidden');
+          eyeletsCountText.textContent = `${quote.eyelets.length} ojetillos (${formatCLP(state.config.eyeletNetPrice)} + IVA c/u)`;
+          eyeletsExtraPriceText.textContent = `+${formatCLP(quote.eyelets.length * state.config.eyeletNetPrice)} + IVA`;
+        } else {
+          eyeletsOptions.classList.add('hidden');
+          eyeletBadge.classList.add('hidden');
+        }
+      }
+
+      btnModePickup.setAttribute('aria-pressed', String(state.deliveryMode === 'pickup'));
+      btnModeDelivery.setAttribute('aria-pressed', String(state.deliveryMode === 'delivery'));
+      if (state.deliveryMode === 'pickup') {
+        btnModePickup.className = 'text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all';
+        btnModeDelivery.className = 'text-left p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all';
+        deliveryFields.classList.add('hidden');
+        summaryDeliveryRow.classList.add('hidden');
+      } else {
+        btnModeDelivery.className = 'text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all';
+        btnModePickup.className = 'text-left p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all';
+        deliveryFields.classList.remove('hidden');
+        summaryDeliveryRow.classList.remove('hidden');
+        summaryDeliveryLabel.textContent = `Despacho (${quote.zone.name.split('(')[0].trim()})`;
+        summaryDeliveryCost.textContent = `+${formatCLP(quote.deliveryCost)}`;
+      }
+
+      previewDimensionsText.textContent = `Medidas: ${quote.wCm} × ${quote.hCm} cm (${quote.areaSqm.toFixed(2)} m²)`;
+      updateQualityIndicator(quote);
+      renderPreview(quote);
+
+      const totalFormatted = formatCLP(quote.grandTotal);
+      headerLiveTotal.textContent = totalFormatted;
+      instantFinalPrice.textContent = totalFormatted;
+      mobileLiveTotal.textContent = totalFormatted;
+      instantSubtext.textContent = `Neto ${formatCLP(quote.netSubtotal)} + IVA • ${quote.qty} unid.`;
+
+      summaryMaterialLabel.textContent = `${quote.mat.name} (${formatCLP(quote.mat.netPricePerSqm)} + IVA/m²) • ${quote.areaSqm.toFixed(2)} m²`;
+      summaryPrintNet.textContent = formatCLP(quote.printNetTotal);
+
+      if (quote.eyelets.length > 0) {
+        summaryEyeletsRow.classList.remove('hidden');
+        summaryEyeletsLabel.textContent = `Ojetillos (${quote.eyelets.length} unid.${quote.qty > 1 ? ` × ${quote.qty}` : ''})`;
+        summaryEyeletsNet.textContent = `+${formatCLP(quote.eyeletNetTotal)}`;
+      } else {
+        summaryEyeletsRow.classList.add('hidden');
+      }
+
+      if (quote.minApplied) {
+        summaryMinRow.classList.remove('hidden');
+      } else {
+        summaryMinRow.classList.add('hidden');
+      }
+
+      summaryNetSubtotal.textContent = formatCLP(quote.netSubtotal);
+      summaryIva.textContent = formatCLP(quote.ivaAmount);
+      summaryTotal.textContent = totalFormatted;
+
+      if (state.payMode === '50') {
+        btnPay50.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold border border-emerald-400 bg-emerald-500/20 text-emerald-200 transition-colors';
+        btnPay100.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold border border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors';
+        payNowLabel.textContent = 'Abono inicial (50%):';
+        payBalanceRow.classList.remove('hidden');
+      } else {
+        btnPay100.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold border border-emerald-400 bg-emerald-500/20 text-emerald-200 transition-colors';
+        btnPay50.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold border border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors';
+        payNowLabel.textContent = 'Pago total (100%):';
+        payBalanceRow.classList.add('hidden');
+      }
+      payNowAmount.textContent = formatCLP(quote.payNow);
+      payBalanceAmount.textContent = formatCLP(quote.payBalance);
+    }
+
+    function buildQuoteText() {
+      const q = calculateQuote();
+      const name = inputClientName.value.trim() || 'No indicado';
+      const phone = inputClientPhone.value.trim() || 'No indicado';
+      const email = inputClientEmail.value.trim() || 'No indicado';
+      const deliveryText = state.deliveryMode === 'pickup'
+        ? 'Retiro en taller: Los Castaños 356, Chiguayante ($0)'
+        : `Despacho a domicilio (${q.zone.name}): ${inputAddress.value.trim() || 'Dirección pendiente'} ${inputAddressRef.value.trim() ? '(' + inputAddressRef.value.trim() + ')' : ''} (+${formatCLP(q.deliveryCost)})`;
+
+      const lines = [
+        'COTIZACIÓN — VISIÓN GRÁFICA (Chiguayante)',
+        '=====================================',
+        `Cliente: ${name} | Tel: ${phone} | Email: ${email}`,
+        `Archivo: ${state.originalFile ? state.fileName : 'Pendiente'}`,
+        `Medidas: ${q.wCm} × ${q.hCm} cm (${q.areaSqm.toFixed(2)} m²)`,
+        `Material: ${q.mat.name} (${formatCLP(q.mat.netPricePerSqm)} + IVA/m²)`,
+        q.eyelets.length > 0 ? `Ojetillos: Sí (${q.eyelets.length} unid.)` : 'Ojetillos: No',
+        `Cantidad: ${q.qty}`,
+        `Entrega: ${deliveryText}`,
+        '-------------------------------------',
+        `Neto impresión: ${formatCLP(q.netSubtotal)}`,
+        `IVA (19%): ${formatCLP(q.ivaAmount)}`,
+        state.deliveryMode === 'delivery' ? `Despacho: ${formatCLP(q.deliveryCost)}` : null,
+        `TOTAL FINAL: ${formatCLP(q.grandTotal)} CLP`,
+        state.payMode === '50'
+          ? `Compromiso 50% ahora: ${formatCLP(q.payNow)} | Saldo pendiente: ${formatCLP(q.payBalance)}`
+          : `Pago 100%: ${formatCLP(q.payNow)}`
+      ].filter(Boolean);
+
+      return lines.join('\n');
+    }
+
+    function openOrderModal() {
+      if (state.deliveryMode === 'delivery' && !inputAddress.value.trim()) {
+        showToast('Ingresa la dirección de entrega para continuar.');
+        inputAddress.focus();
+        return;
+      }
+      const text = buildQuoteText();
+      orderSummaryPre.textContent = text;
+      originalFileBadge.textContent = state.originalFile
+        ? `Adjunta «${state.fileName}» al enviar el mensaje. El enlace lleva el resumen de la cotización.`
+        : 'Si ya tienes un diseño, puedes adjuntarlo al enviar el mensaje.';
+
+      const subject = encodeURIComponent(`Nuevo pedido Visión Gráfica — ${inputClientName.value.trim() || state.fileName}`);
+      const body = encodeURIComponent(text);
+      btnMailtoOrder.href = `mailto:${state.config.shopEmail}?subject=${subject}&body=${body}`;
+      btnWhatsappOrder.href = `https://wa.me/${state.config.shopWhatsapp}?text=${body}`;
+      orderModal.classList.remove('hidden');
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Cotización copiada al portapapeles.')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Cotización copiada al portapapeles.');
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Event Listeners
+    dropzone.addEventListener('click', (event) => {
+      if (event.target !== fileInput) fileInput.click();
+    });
+    dropzone.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        fileInput.click();
+      }
+    });
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-indigo-500', 'bg-indigo-50/40'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-indigo-500', 'bg-indigo-50/40'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-indigo-500', 'bg-indigo-50/40');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    });
+    btnLoadSample.addEventListener('click', createSampleImage);
+
+    inputWidth.addEventListener('input', () => {
+      const val = parseFloat(inputWidth.value);
+      if (!isNaN(val) && val > 0) {
+        state.widthCm = val;
+        if (state.lockRatio) {
+          state.heightCm = Number((val / state.aspectRatio).toFixed(1));
+          inputHeight.value = state.heightCm;
+        }
+        updateAll();
+      }
+    });
+
+    inputHeight.addEventListener('input', () => {
+      const val = parseFloat(inputHeight.value);
+      if (!isNaN(val) && val > 0) {
+        state.heightCm = val;
+        if (state.lockRatio) {
+          state.widthCm = Number((val * state.aspectRatio).toFixed(1));
+          inputWidth.value = state.widthCm;
+        }
+        updateAll();
+      }
+    });
+
+    btnLockRatio.addEventListener('click', () => {
+      state.lockRatio = !state.lockRatio;
+      if (state.lockRatio) {
+        state.heightCm = Number((state.widthCm / state.aspectRatio).toFixed(1));
+        syncDimensionInputs();
+      }
+      updateAll();
+    });
+
+    btnFitOneSqm.addEventListener('click', () => {
+      const h = Math.sqrt(10000 / state.aspectRatio);
+      const w = h * state.aspectRatio;
+      state.lockRatio = true;
+      state.widthCm = Number(w.toFixed(1));
+      state.heightCm = Number(h.toFixed(1));
+      syncDimensionInputs();
+      updateAll();
+      showToast('Medidas ajustadas proporcionalmente a 1.00 m².');
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const w = Number(btn.getAttribute('data-preset-width'));
+        state.widthCm = w;
+        if (state.lockRatio) state.heightCm = Number((w / state.aspectRatio).toFixed(1));
+        syncDimensionInputs();
+        updateAll();
+      });
+    });
+
+    toggleEyelets.addEventListener('change', () => { state.eyeletsEnabled = toggleEyelets.checked; updateAll(); });
+    selectEyeletSpacing.addEventListener('change', () => { state.eyeletSpacing = selectEyeletSpacing.value; updateAll(); });
+    selectEyeletPlacement.addEventListener('change', () => { state.eyeletPlacement = selectEyeletPlacement.value; updateAll(); });
+
+    btnModePickup.addEventListener('click', () => { state.deliveryMode = 'pickup'; updateAll(); });
+    btnModeDelivery.addEventListener('click', () => { state.deliveryMode = 'delivery'; updateAll(); });
+    selectZone.addEventListener('change', () => { state.selectedZoneId = selectZone.value; updateAll(); });
+
+    btnPay50.addEventListener('click', () => { state.payMode = '50'; updateAll(); });
+    btnPay100.addEventListener('click', () => { state.payMode = '100'; updateAll(); });
+
+    inputQty.addEventListener('input', () => {
+      const val = parseInt(inputQty.value, 10);
+      state.qty = isNaN(val) || val < 1 ? 1 : val;
+      updateAll();
+    });
+
+    document.getElementById('btnCopyQuote').addEventListener('click', () => copyText(buildQuoteText()));
+    document.getElementById('btnSendOrder').addEventListener('click', openOrderModal);
+    document.getElementById('btnMobileSend').addEventListener('click', openOrderModal);
+    document.getElementById('btnCloseOrder').addEventListener('click', () => orderModal.classList.add('hidden'));
+    document.getElementById('btnCopyOrderModal').addEventListener('click', () => copyText(buildQuoteText()));
+
+    // Settings Modal
+    function openSettings() {
+      settingsFormBody.innerHTML = `
+        <div class="space-y-3 pb-3 border-b border-slate-200">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Correo de pedidos</label>
+              <input id="cfgShopEmail" type="email" value="${state.config.shopEmail}"
+                class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">WhatsApp (ej: 56979801949)</label>
+              <input id="cfgShopWhatsapp" type="text" value="${state.config.shopWhatsapp}"
+                class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Ojetillo neto (CLP)</label>
+              <input id="cfgEyeletPrice" type="number" min="0" step="10" value="${state.config.eyeletNetPrice}"
+                class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Mínimo neto pedido (CLP)</label>
+              <input id="cfgMinOrder" type="number" min="0" step="500" value="${state.config.minOrderNetPrice}"
+                class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+        </div>
+        <div class="space-y-2 pb-3 border-b border-slate-200">
+          <p class="text-xs font-bold text-slate-700">Precios netos por m² (+ IVA)</p>
+          ${state.config.materials.map((m, idx) => `
+            <div class="flex items-center justify-between gap-3">
+              <label class="text-xs text-slate-700">${m.name}</label>
+              <input data-mat-idx="${idx}" type="number" min="0" step="500" value="${m.netPricePerSqm}"
+                class="cfg-mat-input w-28 px-2.5 py-1 text-sm text-right border border-slate-300 rounded-lg" />
+            </div>
+          `).join('')}
+        </div>
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-slate-700">Tarifas despacho desde Los Castaños 356 (CLP)</p>
+          ${state.config.zones.map((z, idx) => `
+            <div class="flex items-center justify-between gap-3">
+              <label class="text-xs text-slate-700 truncate">${z.name}</label>
+              <input data-zone-idx="${idx}" type="number" min="0" step="500" value="${z.price}"
+                class="cfg-zone-input w-28 px-2.5 py-1 text-sm text-right border border-slate-300 rounded-lg" />
+            </div>
+          `).join('')}
+        </div>
+      `;
+      settingsModal.classList.remove('hidden');
+    }
+
+    const settingsButton = document.getElementById('btnOpenSettings');
+    settingsButton.hidden = new URLSearchParams(location.search).get('precios') !== '1';
+    settingsButton.addEventListener('click', openSettings);
+    document.getElementById('btnCloseSettings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+    document.getElementById('btnResetPrices').addEventListener('click', () => {
+      state.config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      saveConfig(state.config);
+      openSettings();
+      updateAll();
+      showToast('Valores restaurados.');
+    });
+    document.getElementById('btnSaveSettings').addEventListener('click', () => {
+      const email = document.getElementById('cfgShopEmail').value.trim();
+      if (email) state.config.shopEmail = email;
+      const wa = document.getElementById('cfgShopWhatsapp').value.replace(/\D/g, '');
+      if (wa) state.config.shopWhatsapp = wa;
+      const ep = Number(document.getElementById('cfgEyeletPrice').value);
+      const mo = Number(document.getElementById('cfgMinOrder').value);
+      state.config.eyeletNetPrice = isNaN(ep) || ep < 0 ? 0 : ep;
+      state.config.minOrderNetPrice = isNaN(mo) || mo < 0 ? 0 : mo;
+      document.querySelectorAll('.cfg-mat-input').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-mat-idx'));
+        const val = Number(inp.value);
+        if (!isNaN(val) && val >= 0) state.config.materials[idx].netPricePerSqm = val;
+      });
+      document.querySelectorAll('.cfg-zone-input').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-zone-idx'));
+        const val = Number(inp.value);
+        if (!isNaN(val) && val >= 0) state.config.zones[idx].price = val;
+      });
+      saveConfig(state.config);
+      settingsModal.classList.add('hidden');
+      updateAll();
+      showToast('Precios y configuración guardados.');
+    });
+
+    createSampleImage();
+    window.addEventListener('resize', () => renderPreview(calculateQuote()));
+  </script>
+</body>
+</html>
