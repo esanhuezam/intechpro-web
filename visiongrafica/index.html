@@ -252,9 +252,15 @@
         </div>
 
         <!-- Step 2: Dimensions -->
-        <div id="customDimensions" class="vg-measures bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="vg-measures bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-slate-900">Medidas de impresión</h2>
+            <select id="dimensionUnit" aria-label="Unidad de medida" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-slate-800">
+              <option value="cm">cm</option>
+              <option value="m">m</option>
+            </select>
+          </div>
+          <div id="customDimensions" class="space-y-4">
             <button id="btnLockRatio" type="button"
               class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 transition-colors">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -262,58 +268,63 @@
               </svg>
               <span id="lockLabel">Proporción bloqueada</span>
             </button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="inputWidth" class="block text-xs font-medium text-slate-600 mb-1">Ancho (cm)</label>
-              <input id="inputWidth" type="number" min="0" max="1000" step="0.5" value="0"
-                class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
-            </div>
-            <div>
-              <label for="inputHeight" class="block text-xs font-medium text-slate-600 mb-1">Alto (cm)</label>
-              <input id="inputHeight" type="number" min="0" max="1000" step="0.5" value="0"
-                class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
-            </div>
-          </div>
-
-          <p id="dimensionReading" class="text-sm font-semibold text-slate-700"></p>
-          <div id="imageScaleControls" hidden class="space-y-2 border-t border-slate-200 pt-3">
-            <label for="imageScalePercent" class="block text-xs font-medium text-slate-700">Escala de impresión (%)</label>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex items-center rounded-lg border border-slate-300 bg-slate-50 focus-within:ring-2 focus-within:ring-indigo-500">
-                <input id="imageScalePercent" type="number" min="1" step="any" value="100" inputmode="decimal"
-                  aria-describedby="originalSizeInfo" class="w-20 rounded-l-lg bg-transparent pl-3 text-right focus:outline-none" />
-                <span aria-hidden="true" class="pl-1 pr-3 font-semibold text-slate-700">%</span>
-                <button id="btnScaleDown" type="button" aria-label="Bajar escala en 5 puntos porcentuales"
-                  class="grid h-11 w-11 place-items-center border-l border-slate-300 text-indigo-800 hover:bg-indigo-100">
-                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </button>
-                <button id="btnScaleUp" type="button" aria-label="Subir escala en 5 puntos porcentuales"
-                  class="grid h-11 w-11 place-items-center rounded-r-lg border-l border-slate-300 text-indigo-800 hover:bg-indigo-100">
-                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m6 15 6-6 6 6" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </button>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inputWidth" class="block text-xs font-medium text-slate-600 mb-1">Ancho (cm)</label>
+                <input id="inputWidth" type="number" min="0" max="1000" step="any" inputmode="decimal" value="0"
+                  class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
               </div>
-              <button id="btnApplyScale" type="button" class="rounded-lg border border-indigo-300 px-3 py-2 text-sm font-semibold text-indigo-800">Aplicar</button>
-              <button id="btnOriginalSize" type="button" class="rounded-lg px-2 py-2 text-sm font-semibold text-indigo-800 underline">Tamaño original</button>
+              <div>
+                <label for="inputHeight" class="block text-xs font-medium text-slate-600 mb-1">Alto (cm)</label>
+                <input id="inputHeight" type="number" min="0" max="1000" step="any" inputmode="decimal" value="0"
+                  class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+              </div>
             </div>
-            <p id="originalSizeInfo" class="text-xs text-slate-600"></p>
-            <p id="imageScaleStatus" role="status" class="text-xs text-indigo-800"></p>
-          </div>
 
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btnFitOneSqm" type="button"
-              class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-sm">
-              Ajustar a 1 m²
-            </button>
-            <button type="button" data-preset-width="50" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">50 cm</button>
-            <button type="button" data-preset-width="100" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">100 cm</button>
-            <button type="button" data-preset-width="150" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">150 cm</button>
-            <button type="button" data-preset-width="200" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">200 cm</button>
+            <p id="dimensionReading" class="text-sm font-semibold text-slate-700"></p>
+            <div id="imageScaleControls" hidden class="space-y-2 border-t border-slate-200 pt-3">
+              <label for="imageScalePercent" class="block text-xs font-medium text-slate-700">Escala de impresión (%)</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center rounded-lg border border-slate-300 bg-slate-50 focus-within:ring-2 focus-within:ring-indigo-500">
+                  <input id="imageScalePercent" type="number" min="1" step="any" value="100" inputmode="decimal"
+                    aria-describedby="originalSizeInfo" class="w-20 rounded-l-lg bg-transparent pl-3 text-right focus:outline-none" />
+                  <span aria-hidden="true" class="pl-1 pr-3 font-semibold text-slate-700">%</span>
+                  <button id="btnScaleDown" type="button" aria-label="Bajar escala en 5 puntos porcentuales"
+                    class="grid h-11 w-11 place-items-center border-l border-slate-300 text-indigo-800 hover:bg-indigo-100">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <button id="btnScaleUp" type="button" aria-label="Subir escala en 5 puntos porcentuales"
+                    class="grid h-11 w-11 place-items-center rounded-r-lg border-l border-slate-300 text-indigo-800 hover:bg-indigo-100">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="m6 15 6-6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+                <button id="btnApplyScale" type="button" class="rounded-lg border border-indigo-300 px-3 py-2 text-sm font-semibold text-indigo-800">Aplicar</button>
+                <button id="btnOriginalSize" type="button" class="rounded-lg px-2 py-2 text-sm font-semibold text-indigo-800 underline">Tamaño original</button>
+              </div>
+              <p id="originalSizeInfo" class="text-xs text-slate-600"></p>
+              <p id="imageScaleStatus" role="status" class="text-xs text-indigo-800"></p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnFitOneSqm" type="button"
+                class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-sm">
+                Ajustar a 1 m²
+              </button>
+              <button type="button" data-preset-width="50" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">50 cm</button>
+              <button type="button" data-preset-width="100" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">100 cm</button>
+              <button type="button" data-preset-width="150" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">150 cm</button>
+              <button type="button" data-preset-width="200" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">200 cm</button>
+            </div>
+          </div>
+          <div id="rollerFields" hidden class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <label class="block font-semibold" for="rollerHeight">Alto de la gráfica (cm)</label>
+            <input id="rollerHeight" type="number" min="5" max="200" step="any" inputmode="decimal" value="200"
+              class="w-full px-3 py-2 my-1 bg-white border border-slate-300 rounded-xl" />
+            <p id="rollerDimensionsHint" class="text-sm text-slate-600">Ancho fijo de 80 cm. Alto máximo de 200 cm.</p>
           </div>
         </div>
 
@@ -322,12 +333,6 @@
           <h2 class="text-sm font-bold text-slate-900">Material</h2>
           <p class="text-sm text-slate-600">Mínimo facturable de 0,5 m² por unidad.</p>
           <div id="materialList" class="space-y-2"></div>
-          <div id="rollerFields" hidden class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <label class="block font-semibold" for="rollerHeight">Alto de la gráfica (cm)</label>
-            <input id="rollerHeight" type="number" min="5" max="200" step="0.1" value="200"
-              class="w-full px-3 py-2 my-1 bg-white border border-slate-300 rounded-xl" />
-            <p class="text-sm text-slate-600">Ancho fijo de 80 cm. El alto puede ser de hasta 200 cm.</p>
-          </div>
         </div>
 
         <!-- Step 4: Ojetillos (OFF by default) -->
@@ -720,6 +725,11 @@
 
     const inputWidth = document.getElementById('inputWidth');
     const inputHeight = document.getElementById('inputHeight');
+    const dimensionUnit = document.getElementById('dimensionUnit');
+    const rollerHeightInput = document.getElementById('rollerHeight');
+    const centimetersPerUnit = () => dimensionUnit.value === 'm' ? 100 : 1;
+    const dimensionValue = cm => Number((cm / centimetersPerUnit()).toFixed(6));
+    const readCentimeters = input => Number((Number(input.value) * centimetersPerUnit()).toFixed(6));
     const btnLockRatio = document.getElementById('btnLockRatio');
     const lockLabel = document.getElementById('lockLabel');
     const btnFitOneSqm = document.getElementById('btnFitOneSqm');
@@ -922,8 +932,9 @@
     }
 
     function syncDimensionInputs() {
-      inputWidth.value = state.widthCm;
-      inputHeight.value = state.heightCm;
+      inputWidth.value = dimensionValue(state.widthCm);
+      inputHeight.value = dimensionValue(state.heightCm);
+      rollerHeightInput.value = dimensionValue(state.rollerHeightCm);
       syncScaleInput();
     }
 
@@ -1067,7 +1078,6 @@
 
     function renderDraft() {
       inputQty.value = state.qty;
-      rollerHeightInput.value = state.rollerHeightCm;
       selectEyeletSpacing.value = state.eyeletSpacing;
       selectEyeletPlacement.value = state.eyeletPlacement;
       syncDimensionInputs();
@@ -1786,13 +1796,30 @@
     });
     btnLoadSample.addEventListener('click', () => createSampleImage(true));
 
+    dimensionUnit.addEventListener('change', () => {
+      const unit = dimensionUnit.value;
+      for (const [input, label, maximum] of [
+        [inputWidth, 'Ancho', 1000], [inputHeight, 'Alto', 1000], [rollerHeightInput, 'Alto de la gráfica', 200],
+      ]) {
+        input.labels[0].textContent = `${label} (${unit})`;
+        input.max = dimensionValue(maximum);
+      }
+      rollerHeightInput.min = dimensionValue(5);
+      document.getElementById('rollerDimensionsHint').textContent =
+        `Ancho fijo de ${formatMeasure(80, unit === 'm')} ${unit}. Alto máximo de ${formatMeasure(200, unit === 'm')} ${unit}.`;
+      document.querySelectorAll('.preset-btn').forEach(button => {
+        button.textContent = `${formatMeasure(Number(button.dataset.presetWidth), unit === 'm')} ${unit}`;
+      });
+      syncDimensionInputs();
+    });
+
     inputWidth.addEventListener('input', () => {
-      const val = Number(inputWidth.value);
+      const val = readCentimeters(inputWidth);
       if (Number.isFinite(val) && val >= 0) {
         state.widthCm = val;
         if (state.lockRatio) {
           state.heightCm = Number((val / state.aspectRatio).toFixed(1));
-          inputHeight.value = state.heightCm;
+          inputHeight.value = dimensionValue(state.heightCm);
         }
         state.dimensionsBeforeFit = null;
         syncScaleInput();
@@ -1801,12 +1828,12 @@
     });
 
     inputHeight.addEventListener('input', () => {
-      const val = Number(inputHeight.value);
+      const val = readCentimeters(inputHeight);
       if (Number.isFinite(val) && val >= 0) {
         state.heightCm = val;
         if (state.lockRatio) {
           state.widthCm = Number((val * state.aspectRatio).toFixed(1));
-          inputWidth.value = state.widthCm;
+          inputWidth.value = dimensionValue(state.widthCm);
         }
         state.dimensionsBeforeFit = null;
         syncScaleInput();
@@ -1869,14 +1896,13 @@
       });
     });
 
-    const rollerHeightInput = document.getElementById('rollerHeight');
     rollerHeightInput.addEventListener('input', () => {
       if (!Number.isFinite(rollerHeightInput.valueAsNumber)) return;
-      state.rollerHeightCm = Math.min(200, Math.max(5, rollerHeightInput.valueAsNumber));
+      state.rollerHeightCm = Math.min(200, Math.max(5, readCentimeters(rollerHeightInput)));
       updateAll();
     });
     rollerHeightInput.addEventListener('change', () => {
-      rollerHeightInput.value = state.rollerHeightCm;
+      rollerHeightInput.value = dimensionValue(state.rollerHeightCm);
     });
 
     toggleEyelets.addEventListener('change', () => { state.eyeletsEnabled = toggleEyelets.checked; updateAll(); });
