@@ -1502,7 +1502,7 @@
       pendonFinishing.dataset.active = String(Boolean(quote.tubePlacement));
       tubePlacementInput.value = state.tubePlacement;
       tubePrice.textContent =
-        `${taxDetails({ netSubtotal: TUBE_NET_PER_METER, ivaAmount: TUBE_NET_PER_METER * IVA_RATE })} por metro lineal de tubo con bolsillo, con mínimo de 1 m por lado.`;
+        `${formatCLP(TUBE_NET_PER_METER)} netos por metro lineal de tubo con bolsillo, con mínimo de 1 m por lado.`;
 
       toggleEyelets.checked = state.eyeletsEnabled;
       toggleEyelets.disabled = !quote.mat.supportsEyelets;
