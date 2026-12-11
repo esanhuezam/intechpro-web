@@ -47,11 +47,7 @@
     .intech-credit { text-align: right; margin: 1rem auto 0; max-width: 72rem; padding: .85rem 1rem 0; border-top: 1px solid #e2e8f0; }
     .intech-credit a { display: inline-flex; align-items: center; gap: .55rem; color: #334155; font-size: .875rem; }
     .intech-credit a:hover { text-decoration: underline; }
-    .intech-mark {
-      display: inline-grid; place-items: center; width: 2rem; height: 2rem;
-      border-radius: .5rem; background: #00d4aa; color: #05070e;
-      font-size: .9rem; font-weight: 900; letter-spacing: -.05em;
-    }
+    .intech-credit img { width: 7rem; height: auto; border-radius: .35rem; }
     .vg-wordmark { color: #133363; font-weight: 800; letter-spacing: -.035em; }
     .vg-intro { margin: 0 0 .85rem; }
     .vg-intro h1 {
@@ -110,11 +106,11 @@
     #orderDetails dt { flex: none; }
     .vg-measures { background: #241a46; color: #f8fafc; }
     .vg-measures h2, .vg-measures legend, .vg-measures label:not(.dimension-unit-option),
-    #dimensionReading, #dimensionRatioHint, #originalSizeInfo, #imageScaleStatus { color: #ede9fe; }
+    #dimensionReading, #originalSizeInfo, #imageScaleStatus { color: #ede9fe; }
     #btnApplyScale, #btnOriginalSize { background: #ede9fe; color: #31216b; }
     #btnApplyScale:hover, #btnOriginalSize:hover { background: white; }
     #imageScalePercent { color: #1e1b4b; }
-    #dimensionRatioWarning { color: #fecaca; background: #541d35; border: 1px solid #f87171; }
+    #quoteConfirmation { scroll-margin-top: 5rem; }
     #rollerFields label, #rollerDimensionsHint { color: #334155; }
     .measure-stepper { display: flex; width: 100%; overflow: hidden; border: 1px solid #cbd5e1; border-radius: .75rem; background: #f8fafc; }
     .measure-stepper:focus-within { outline: 2px solid #a5b4fc; outline-offset: 1px; }
@@ -181,6 +177,10 @@
     <div class="vg-intro">
       <h1>Cotiza tu impresión</h1>
     </div>
+    <section id="quoteConfirmation" hidden tabindex="-1" role="status" class="mb-4 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-900">
+      <h2 class="font-bold">Cotización enviada</h2>
+      <p class="text-sm">La enviamos al taller y mandamos una copia a tu correo.</p>
+    </section>
     <div class="vg-layout">
 
         <!-- Step 1: Upload / Dropzone -->
@@ -274,7 +274,7 @@
             </div>
           </fieldset>
           <div id="customDimensions" class="space-y-4">
-            <fieldset id="dimensionRatio" aria-label="Proporción de impresión" aria-describedby="dimensionRatioHint">
+            <fieldset id="dimensionRatio" aria-label="Proporción de impresión">
               <div class="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1">
                 <label class="dimension-unit-option">
                   <input id="ratioFree" class="sr-only" type="radio" name="dimensionRatio" value="free" checked />
@@ -285,7 +285,6 @@
                   <span>Proporción bloqueada</span>
                 </label>
               </div>
-              <p id="dimensionRatioHint" hidden class="mt-1 text-xs">Al cambiar el ancho o el alto, la otra medida se ajusta sola.</p>
             </fieldset>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -307,7 +306,6 @@
             </div>
 
             <p id="dimensionReading" class="text-sm font-semibold text-slate-700"></p>
-            <p id="dimensionRatioWarning" role="status" hidden class="rounded-lg p-2.5 text-sm font-semibold">Estas medidas cambian la proporción original de la imagen y pueden estirarla. Selecciona Proporción bloqueada para recuperarla.</p>
             <div id="imageScaleControls" hidden class="space-y-2 border-t border-slate-200 pt-3">
               <label for="imageScalePercent" class="block text-xs font-medium text-slate-700">Escala de impresión (%)</label>
               <div class="flex flex-wrap items-center gap-2">
@@ -387,7 +385,7 @@
         </div>
 
         <!-- Step 4: Ojetillos (OFF by default) -->
-        <div id="eyeletsCard" class="vg-finishing bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+        <div id="eyeletsCard" hidden class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
           <div class="flex items-center justify-between gap-3">
             <div>
               <h2 class="text-sm font-bold text-slate-900">Ojetillos (opcional)</h2>
@@ -397,10 +395,6 @@
               <input id="toggleEyelets" type="checkbox" class="sr-only peer" />
               <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
             </label>
-          </div>
-
-          <div id="eyeletsDisabledNote" class="hidden text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3">
-            Los ojetillos están disponibles únicamente para materiales tipo <strong>Lienzo</strong> (PVC o Mesh).
           </div>
 
           <div id="eyeletsOptions" class="hidden space-y-3 pt-1 border-t border-slate-100">
@@ -537,8 +531,8 @@
     </div>
     <p class="intech-credit">
       <a href="/">
-        <span class="intech-mark" aria-hidden="true">I.</span>
-        <span>Desarrollado por <strong>Intech Biobío</strong></span>
+        <span>Desarrollado por</span>
+        <img src="./intech-logo.png" alt="Intech Biobío" />
       </a>
     </p>
   </footer>
@@ -692,8 +686,8 @@
       { id: 'lienzo_pvc', name: 'Lienzo PVC', desc: 'Para exteriores y letreros. Puedes agregar ojetillos.', netPricePerSqm: 9000, supportsEyelets: true },
       { id: 'pendon_tubos', name: 'Pendón', desc: 'Impreso en tela PVC. Puedes agregar tubos con bolsillo.', netPricePerSqm: 9000, supportsEyelets: false },
       { id: 'vinilo', name: 'Vinilo Adhesivo', desc: 'Para vidrios, muros lisos, vehículos y gráficas.', netPricePerSqm: 12000, supportsEyelets: false },
-      { id: 'one_way_vision', name: 'One Way Vision', desc: 'Microperforado para gráfica vehicular. Instalación se cotiza aparte.', netPricePerSqm: 15000, supportsEyelets: false },
-      { id: 'roller', name: 'Pendón Roller', desc: 'Estructura de 0,8 × 2 m con tela impresa montada.', roller: true, baseNet: 32000, netPricePerSqm: 12000, supportsEyelets: false }
+      { id: 'one_way_vision', name: 'One Way Vision', desc: 'Microperforado para gráfica vehicular. Instalación se cotiza aparte.', netPricePerSqm: 20000, supportsEyelets: false },
+      { id: 'roller', name: 'Pendón Roller', desc: 'Estructura de 0,8 × 2 m con tela impresa montada.', roller: true, baseNet: 25000, netPricePerSqm: 12000, supportsEyelets: false }
     ];
 
     const DEFAULT_ZONES = [
@@ -725,7 +719,7 @@
               eyeletNetPrice: DEFAULT_CONFIG.eyeletNetPrice,
               materials: DEFAULT_MATERIALS.map(material => {
                 const saved = parsed.materials.find(item => item.id === material.id);
-                return { ...material, netPricePerSqm: ['vinilo', 'pendon_tubos'].includes(material.id) ? material.netPricePerSqm : (saved?.netPricePerSqm ?? material.netPricePerSqm) };
+                return { ...material, netPricePerSqm: ['vinilo', 'pendon_tubos', 'one_way_vision'].includes(material.id) ? material.netPricePerSqm : (saved?.netPricePerSqm ?? material.netPricePerSqm) };
               })
             };
           }
@@ -805,10 +799,14 @@
     const imageScaleStatus = document.getElementById('imageScaleStatus');
     const cartStatus = document.getElementById('cartStatus');
     const materialList = document.getElementById('materialList');
+    const eyeletsCard = document.getElementById('eyeletsCard');
+    const pendonFinishing = document.getElementById('pendonFinishing');
+    const tubePlacementInput = document.getElementById('tubePlacement');
+    const tubePrice = document.getElementById('tubePrice');
+    let renderedMaterialConfig = '';
 
     const toggleEyelets = document.getElementById('toggleEyelets');
     const eyeletsOptions = document.getElementById('eyeletsOptions');
-    const eyeletsDisabledNote = document.getElementById('eyeletsDisabledNote');
     const selectEyeletSpacing = document.getElementById('selectEyeletSpacing');
     const selectEyeletPlacement = document.getElementById('selectEyeletPlacement');
     const eyeletsCountText = document.getElementById('eyeletsCountText');
@@ -1243,7 +1241,12 @@
     }
 
     function renderMaterials() {
-      materialList.innerHTML = '';
+      const materialConfig = JSON.stringify([state.selectedMaterialId, state.config.materials]);
+      if (materialConfig === renderedMaterialConfig) return;
+      renderedMaterialConfig = materialConfig;
+      materialList.replaceChildren();
+      eyeletsCard.hidden = true;
+      pendonFinishing.hidden = true;
       state.config.materials.forEach(mat => {
         const selected = mat.id === state.selectedMaterialId;
         const rate = mat.netPricePerSqm == null ? 'Precio por confirmar'
@@ -1271,6 +1274,11 @@
           updateAll();
         });
         materialList.appendChild(btn);
+        const finishing = mat.id === 'lienzo_pvc' ? eyeletsCard : mat.id === 'pendon_tubos' ? pendonFinishing : null;
+        if (selected && finishing) {
+          finishing.hidden = false;
+          materialList.appendChild(finishing);
+        }
       });
     }
 
@@ -1311,7 +1319,7 @@
       ctx.restore();
 
       if (state.image) {
-        const preserveImageRatio = quote.mat.roller || (state.originalFile && state.lockRatio);
+        const preserveImageRatio = quote.mat.roller || state.originalFile;
         const scale = preserveImageRatio ? Math.min(drawW / state.naturalWidth, drawH / state.naturalHeight) : null;
         const imageW = scale === null ? drawW : state.naturalWidth * scale;
         const imageH = scale === null ? drawH : state.naturalHeight * scale;
@@ -1442,27 +1450,20 @@
 
       ratioFree.checked = !state.lockRatio;
       ratioLocked.checked = state.lockRatio;
-      document.getElementById('dimensionRatioHint').hidden = !state.originalFile || !state.lockRatio;
-      const ratioChanged = state.originalFile && !state.lockRatio && quote.valid && !quote.mat.roller &&
-        Math.min(Math.abs(quote.hCm - quote.wCm / state.aspectRatio),
-          Math.abs(quote.wCm - quote.hCm * state.aspectRatio)) > 0.051;
-      document.getElementById('dimensionRatioWarning').hidden = !ratioChanged;
+      dimensionRatio.hidden = Boolean(state.originalFile);
 
       renderMaterials();
-      document.getElementById('pendonFinishing').hidden = quote.mat.id !== 'pendon_tubos';
-      document.getElementById('tubePlacement').value = state.tubePlacement;
-      document.getElementById('tubePrice').textContent =
+      tubePlacementInput.value = state.tubePlacement;
+      tubePrice.textContent =
         `${taxDetails({ netSubtotal: TUBE_NET_PER_METER, ivaAmount: TUBE_NET_PER_METER * IVA_RATE })} por metro lineal de tubo con bolsillo, con mínimo de 1 m por lado.`;
 
       toggleEyelets.checked = state.eyeletsEnabled;
       toggleEyelets.disabled = !quote.mat.supportsEyelets;
 
       if (!quote.mat.supportsEyelets) {
-        eyeletsDisabledNote.classList.remove('hidden');
         eyeletsOptions.classList.add('hidden');
         eyeletBadge.classList.add('hidden');
       } else {
-        eyeletsDisabledNote.classList.add('hidden');
         if (state.eyeletsEnabled) {
           eyeletsOptions.classList.remove('hidden');
           eyeletBadge.classList.remove('hidden');
@@ -1596,6 +1597,7 @@
     let quoteOnly = false;
 
     async function startWebpay() {
+      const sendingQuote = quoteOnly;
       const order = getOrder();
       const form = new FormData();
       form.set('order', JSON.stringify({
@@ -1603,7 +1605,7 @@
         displayedAmount: order.grandTotal,
         zone: 'pickup',
         payMode: '100',
-        summary: buildOrderText(quoteOnly),
+        summary: buildOrderText(sendingQuote),
         jobs: order.jobs.map(({ quote, draft }) => ({
           material: quote.mat.id, width: quote.wCm, height: quote.hCm, qty: quote.qty,
           eyeletSpacing: quote.eyelets.length ? draft.eyeletSpacing : null,
@@ -1613,14 +1615,18 @@
       }));
       for (const { file } of order.jobs) if (file) form.append('files', file, file.name);
       btnPayOrder.disabled = true;
-      shareStatus.textContent = quoteOnly ? 'Enviando tu cotización…' : 'Preparando el pago en Webpay…';
+      shareStatus.textContent = sendingQuote ? 'Enviando tu cotización…' : 'Preparando el pago en Webpay…';
       try {
-        const endpoint = quoteOnly ? webpayEndpoint.replace('/iniciar', '/cotizar') : webpayEndpoint;
+        const endpoint = sendingQuote ? webpayEndpoint.replace('/iniciar', '/cotizar') : webpayEndpoint;
         const response = await fetch(endpoint, { method: 'POST', body: form });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error);
-        if (quoteOnly) {
-          shareStatus.textContent = 'Cotización enviada al taller. Te contactaremos por correo.';
+        if (sendingQuote) {
+          orderModal.classList.add('hidden');
+          const confirmation = document.getElementById('quoteConfirmation');
+          confirmation.hidden = false;
+          confirmation.scrollIntoView({ block: 'start' });
+          confirmation.focus({ preventScroll: true });
           return;
         }
         const target = new URL(result.url);
@@ -1816,6 +1822,7 @@
 
     function openOrderModal(mode = 'payment') {
       if (!state.jobs.length || state.editingJob) return;
+      document.getElementById('quoteConfirmation').hidden = true;
       quoteOnly = mode === 'quote';
       document.getElementById('orderModalTitle').textContent = quoteOnly ? 'Solicitar cotización' : 'Resumen del pedido';
       btnPayOrder.textContent = quoteOnly ? 'Enviar cotización' : 'Pagar en Webpay';
@@ -1940,6 +1947,7 @@
     });
 
     dimensionRatio.addEventListener('change', () => {
+      if (state.originalFile) return;
       state.lockRatio = ratioLocked.checked;
       state.dimensionsBeforeFit = null;
       if (state.lockRatio) {
@@ -2004,7 +2012,7 @@
     });
 
     toggleEyelets.addEventListener('change', () => { state.eyeletsEnabled = toggleEyelets.checked; updateAll(); });
-    document.getElementById('tubePlacement').addEventListener('change', event => {
+    tubePlacementInput.addEventListener('change', event => {
       state.tubePlacement = event.target.value;
       updateAll();
     });
