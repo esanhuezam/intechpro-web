@@ -377,51 +377,7 @@
         </div>
 
         <!-- Step 5: Delivery & Contact Info -->
-        <div class="vg-delivery bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-          <h2 class="text-sm font-bold text-slate-900">Entrega</h2>
-
-          <!-- Pickup vs Delivery -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button id="btnModePickup" aria-pressed="true" type="button"
-              class="text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-bold text-slate-900">Retiro en taller</span>
-                <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Gratis</span>
-              </div>
-              <p class="text-xs text-slate-600 mt-1">Los Castaños 356, Chiguayante</p>
-            </button>
-
-            <button id="btnModeDelivery" aria-pressed="false" type="button"
-              class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-bold text-slate-900">Reparto a domicilio</span>
-                <span id="deliveryPreviewBadge" class="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full">Desde $3.500</span>
-              </div>
-              <p class="text-xs text-slate-500 mt-1">Tarifa base en Chiguayante. Aumenta según el sector.</p>
-            </button>
-          </div>
-
-          <!-- Delivery Zone & Address -->
-          <div id="deliveryFields" class="hidden space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div>
-              <label for="selectZone" class="block text-xs font-semibold text-slate-700 mb-1">Comuna o sector de entrega</label>
-              <select id="selectZone" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="inputAddress" class="block text-xs font-medium text-slate-600 mb-1">Dirección de entrega *</label>
-                <input id="inputAddress" type="text" placeholder="Ej: Av. Manuel Rodríguez 450"
-                  class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-              <div>
-                <label for="inputAddressRef" class="block text-xs font-medium text-slate-600 mb-1">Depto / Casa / Referencia</label>
-                <input id="inputAddressRef" type="text" placeholder="Ej: Casa esquina, portón gris"
-                  class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-            </div>
-          </div>
-
-        </div>
+        <p class="text-sm text-slate-700">Retiro en taller · Los Castaños 356, Chiguayante</p>
 
         <!-- Step 6: Detailed Summary, Deposit & Submit -->
         <div class="vg-summary bg-slate-900 text-white rounded-2xl shadow-md p-5 space-y-4">
@@ -474,10 +430,6 @@
             <p id="cartEmptyMessage" class="text-sm text-slate-300">Agrega un trabajo para comenzar.</p>
             <p id="cartStatus" role="status" class="text-sm font-semibold text-emerald-300"></p>
             <ul id="savedJobs" class="job-list mt-2 text-sm"></ul>
-            <div id="summaryDeliveryRow" class="hidden flex justify-between text-cyan-300">
-              <span id="summaryDeliveryLabel">Despacho a domicilio</span>
-              <span id="summaryDeliveryCost" class="font-medium">+$3.500</span>
-            </div>
             <p id="cartTaxDetails" class="mt-3 text-xs text-slate-300"></p>
             <p class="mt-1 text-sm">Total del pedido con IVA · <strong id="jobsTotal">$0</strong></p>
           </div>
@@ -507,6 +459,9 @@
           </div>
 
           <div class="pt-1">
+            <button id="btnQuoteOrder" type="button" hidden class="mb-2 w-full rounded-xl bg-indigo-500 px-4 py-3 text-sm font-bold text-white">
+              Solicitar cotización
+            </button>
             <button id="btnSendOrder" type="button"
               class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -539,8 +494,8 @@
         <a id="footerEmailLink" href="mailto:visiongrafic@gmail.com" class="text-slate-700 hover:text-indigo-600 font-medium">
           visiongrafic@gmail.com
         </a>
-        <a id="footerWhatsappLink" href="https://wa.me/56979801949" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline font-semibold">
-          WhatsApp: +56 9 7980 1949
+        <a id="footerWhatsappLink" href="https://wa.me/56988236611" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline font-semibold">
+          WhatsApp: +56 9 8823 6611
         </a>
       </div>
     </div>
@@ -690,7 +645,7 @@
 
     const DEFAULT_MATERIALS = [
       { id: 'lienzo_pvc', name: 'Lienzo PVC 13 oz', desc: 'Ideal para exteriores, pendones y letreros.', netPricePerSqm: 9000, supportsEyelets: true },
-      { id: 'vinilo', name: 'Vinilo Adhesivo', desc: 'Para vidrios, muros lisos, vehículos y gráficas.', netPricePerSqm: 9000, supportsEyelets: false },
+      { id: 'vinilo', name: 'Vinilo Adhesivo', desc: 'Para vidrios, muros lisos, vehículos y gráficas.', netPricePerSqm: 12000, supportsEyelets: false },
       { id: 'one_way_vision', name: 'One Way Vision', desc: 'Microperforado para gráfica vehicular. Instalación se cotiza aparte.', netPricePerSqm: 15000, supportsEyelets: false },
       { id: 'roller', name: 'Pendón Roller', desc: 'Estructura de 80 × 200 cm con tela impresa montada.', roller: true, baseNet: 32000, netPricePerSqm: 12000, supportsEyelets: false },
       { id: 'pendon_tubos', name: 'Pendón con tubos de PVC', desc: 'Pendón suspendido con tubos de PVC.', netPricePerSqm: null, supportsEyelets: false }
@@ -706,7 +661,7 @@
 
     const DEFAULT_CONFIG = {
       shopEmail: 'visiongrafic@gmail.com',
-      shopWhatsapp: '56979801949',
+      shopWhatsapp: '56988236611',
       eyeletNetPrice: 420,
       minOrderNetPrice: 4202,
       materials: JSON.parse(JSON.stringify(DEFAULT_MATERIALS)),
@@ -721,9 +676,10 @@
           if (parsed && Array.isArray(parsed.materials) && Array.isArray(parsed.zones)) {
             return {
               ...parsed,
+              shopWhatsapp: DEFAULT_CONFIG.shopWhatsapp,
               materials: DEFAULT_MATERIALS.map(material => {
                 const saved = parsed.materials.find(item => item.id === material.id);
-                return { ...material, netPricePerSqm: saved?.netPricePerSqm ?? material.netPricePerSqm };
+                return { ...material, netPricePerSqm: material.id === 'vinilo' ? material.netPricePerSqm : (saved?.netPricePerSqm ?? material.netPricePerSqm) };
               })
             };
           }
@@ -805,13 +761,6 @@
     const eyeletsCountText = document.getElementById('eyeletsCountText');
     const eyeletsExtraPriceText = document.getElementById('eyeletsExtraPriceText');
 
-    const btnModePickup = document.getElementById('btnModePickup');
-    const btnModeDelivery = document.getElementById('btnModeDelivery');
-    const deliveryFields = document.getElementById('deliveryFields');
-    const selectZone = document.getElementById('selectZone');
-    const deliveryPreviewBadge = document.getElementById('deliveryPreviewBadge');
-    const inputAddress = document.getElementById('inputAddress');
-    const inputAddressRef = document.getElementById('inputAddressRef');
     const inputClientName = document.getElementById('inputClientName');
     const inputClientPhone = document.getElementById('inputClientPhone');
     const inputClientEmail = document.getElementById('inputClientEmail');
@@ -843,9 +792,6 @@
     const summaryMinRow = document.getElementById('summaryMinRow');
     const summaryNetSubtotal = document.getElementById('summaryNetSubtotal');
     const summaryIva = document.getElementById('summaryIva');
-    const summaryDeliveryRow = document.getElementById('summaryDeliveryRow');
-    const summaryDeliveryLabel = document.getElementById('summaryDeliveryLabel');
-    const summaryDeliveryCost = document.getElementById('summaryDeliveryCost');
     const summaryTotal = document.getElementById('summaryTotal');
 
     const btnPay50 = document.getElementById('btnPay50');
@@ -868,6 +814,14 @@
     const webpayEndpoint = location.origin === 'https://www.intechpro.cl'
       ? 'https://visiongrafica-webpay-prueba.computrabajo-bot.workers.dev/webpay/iniciar'
       : webpayLocal ? '/webpay/iniciar' : null;
+    let productionPayment = false;
+    if (webpayEndpoint && !webpayLocal) {
+      fetch(webpayEndpoint.replace('/iniciar', '/config')).then(response => response.json()).then(config => {
+        productionPayment = config.production === true;
+        document.getElementById('btnQuoteOrder').hidden = config.quotes !== true;
+        updateAll();
+      }).catch(() => {});
+    }
     const btnDownloadTestEmail = document.getElementById('btnDownloadTestEmail');
     const footerEmailLink = document.getElementById('footerEmailLink');
     const footerWhatsappLink = document.getElementById('footerWhatsappLink');
@@ -1177,7 +1131,9 @@
       const hasJobs = state.jobs.length > 0;
       document.getElementById('cartEmptyMessage').hidden = hasJobs;
       document.getElementById('btnEmptyCart').disabled = !hasJobs;
-      document.getElementById('btnSendOrder').disabled = !hasJobs || !!state.editingJob;
+      const checkoutDisabled = !hasJobs || !!state.editingJob;
+      document.getElementById('btnSendOrder').disabled = checkoutDisabled;
+      document.getElementById('btnQuoteOrder').disabled = checkoutDisabled;
       document.getElementById('jobsTotal').textContent = totalFormatted;
       const list = document.getElementById('savedJobs');
       list.replaceChildren(...state.jobs.map((job, index) => {
@@ -1259,19 +1215,6 @@
         });
         materialList.appendChild(btn);
       });
-    }
-
-    function renderZones() {
-      selectZone.innerHTML = '';
-      state.config.zones.forEach(z => {
-        const opt = document.createElement('option');
-        opt.value = z.id;
-        opt.textContent = `${z.name} — ${formatCLP(z.price)}`;
-        if (z.id === state.selectedZoneId) opt.selected = true;
-        selectZone.appendChild(opt);
-      });
-      const minZone = Math.min(...state.config.zones.map(z => z.price));
-      deliveryPreviewBadge.textContent = `Desde ${formatCLP(minZone)}`;
     }
 
     function renderPreview(quote) {
@@ -1405,7 +1348,7 @@
       document.getElementById('priceDetails').hidden = quote.pendingPrice;
       document.getElementById('paymentDetails').hidden = !order.jobs.length || order.pendingPrice;
       const paymentNote = document.getElementById('paymentNote');
-      paymentNote.hidden = !order.jobs.length;
+      paymentNote.hidden = !order.jobs.length || productionPayment;
       paymentNote.textContent = 'Pago simulado durante las pruebas.';
       const addJob = document.getElementById('btnAddJob');
       addJob.disabled = !quote.valid;
@@ -1438,7 +1381,6 @@
       }
 
       renderMaterials();
-      renderZones();
 
       toggleEyelets.checked = state.eyeletsEnabled;
       toggleEyelets.disabled = !quote.mat.supportsEyelets;
@@ -1458,22 +1400,6 @@
           eyeletsOptions.classList.add('hidden');
           eyeletBadge.classList.add('hidden');
         }
-      }
-
-      btnModePickup.setAttribute('aria-pressed', String(state.deliveryMode === 'pickup'));
-      btnModeDelivery.setAttribute('aria-pressed', String(state.deliveryMode === 'delivery'));
-      if (state.deliveryMode === 'pickup') {
-        btnModePickup.className = 'text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all';
-        btnModeDelivery.className = 'text-left p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all';
-        deliveryFields.classList.add('hidden');
-        summaryDeliveryRow.classList.add('hidden');
-      } else {
-        btnModeDelivery.className = 'text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all';
-        btnModePickup.className = 'text-left p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all';
-        deliveryFields.classList.remove('hidden');
-        summaryDeliveryRow.classList.toggle('hidden', !order.jobs.length);
-        summaryDeliveryLabel.textContent = `Despacho (${quote.zone.name.split('(')[0].trim()})`;
-        summaryDeliveryCost.textContent = `+${formatCLP(quote.deliveryCost)}`;
       }
 
       previewDimensionsText.textContent = `Medidas: ${quote.wCm} × ${quote.hCm} cm (${quote.areaSqm.toFixed(2)} m²)`;
@@ -1538,18 +1464,15 @@
       payBalanceAmount.textContent = formatCLP(order.payBalance);
     }
 
-    function buildOrderText() {
-      const q = calculateQuote();
-      const order = getOrder(q);
+    function buildOrderText(asQuote = false) {
+      const order = getOrder();
       const name = inputClientName.value.trim() || 'No indicado';
       const phone = inputClientPhone.value.trim() || 'No indicado';
       const email = inputClientEmail.value.trim() || 'No indicado';
-      const deliveryText = state.deliveryMode === 'pickup'
-        ? 'Retiro en taller: Los Castaños 356, Chiguayante ($0)'
-        : `Despacho a domicilio (${q.zone.name}): ${inputAddress.value.trim() || 'Dirección pendiente'} ${inputAddressRef.value.trim() ? '(' + inputAddressRef.value.trim() + ')' : ''} (+${formatCLP(q.deliveryCost)})`;
+      const deliveryText = 'Retiro en taller: Los Castaños 356, Chiguayante';
 
       const lines = [
-        'PEDIDO — VISIÓN GRÁFICA (Chiguayante)',
+        asQuote ? 'SOLICITUD DE COTIZACIÓN — VISIÓN GRÁFICA (Chiguayante)' : 'PEDIDO — VISIÓN GRÁFICA (Chiguayante)',
         '=====================================',
         `Cliente: ${name} | Tel: ${phone} | Email: ${email}`,
         wantInvoice.checked ? 'Solicita factura' : null,
@@ -1568,7 +1491,7 @@
         '-------------------------------------',
         order.pendingPrice ? null : `Impresión · ${taxDetails(order)}`,
         order.pendingPrice ? 'Total del pedido por confirmar con el taller.' : `TOTAL DEL PEDIDO: ${formatCLP(order.grandTotal)} CLP (IVA incluido)`,
-        order.pendingPrice ? null : state.payMode === '50'
+        asQuote || order.pendingPrice ? null : state.payMode === '50'
           ? `Abono 50%: ${formatCLP(order.payNow)} | Saldo: ${formatCLP(order.payBalance)}`
           : `Pago 100%: ${formatCLP(order.payNow)}`
       ].filter(Boolean);
@@ -1597,15 +1520,17 @@
     let testOrderSignature = null;
     let testEmailSent = false;
 
+    let quoteOnly = false;
+
     async function startWebpay() {
       const order = getOrder();
       const form = new FormData();
       form.set('order', JSON.stringify({
         email: inputClientEmail.value.trim(),
-        displayedAmount: order.payNow,
-        zone: state.deliveryMode === 'pickup' ? 'pickup' : state.selectedZoneId,
-        payMode: state.payMode,
-        summary: buildOrderText(),
+        displayedAmount: quoteOnly ? order.grandTotal : order.payNow,
+        zone: 'pickup',
+        payMode: quoteOnly ? '100' : state.payMode,
+        summary: buildOrderText(quoteOnly),
         jobs: order.jobs.map(({ quote, draft }) => ({
           material: quote.mat.id, width: quote.wCm, height: quote.hCm, qty: quote.qty,
           eyeletSpacing: quote.eyelets.length ? draft.eyeletSpacing : null,
@@ -1614,14 +1539,19 @@
       }));
       for (const { file } of order.jobs) if (file) form.append('files', file, file.name);
       btnPayOrder.disabled = true;
-      shareStatus.textContent = 'Preparando el pago de prueba en Webpay…';
+      shareStatus.textContent = quoteOnly ? 'Enviando tu cotización…' : 'Preparando el pago en Webpay…';
       try {
-        const response = await fetch(webpayEndpoint, { method: 'POST', body: form });
+        const endpoint = quoteOnly ? webpayEndpoint.replace('/iniciar', '/cotizar') : webpayEndpoint;
+        const response = await fetch(endpoint, { method: 'POST', body: form });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error);
+        if (quoteOnly) {
+          shareStatus.textContent = 'Cotización enviada al taller. Te contactaremos por correo.';
+          return;
+        }
         const target = new URL(result.url);
-        if (target.origin !== 'https://webpay3gint.transbank.cl' || target.pathname !== '/webpayserver/initTransaction') {
-          throw new Error('Webpay devolvió un destino de prueba inesperado.');
+        if (!['https://webpay3gint.transbank.cl', 'https://webpay3g.transbank.cl'].includes(target.origin) || target.pathname !== '/webpayserver/initTransaction') {
+          throw new Error('Webpay devolvió un destino inesperado.');
         }
         const redirect = document.createElement('form');
         redirect.method = 'POST';
@@ -1764,13 +1694,11 @@
       });
       document.getElementById('orderDimensions').replaceChildren(...jobs);
 
-      const delivery = calculateQuote();
+
       const fields = [
-        ['Entrega', state.deliveryMode === 'pickup' ? 'Retiro en Los Castaños 356, Chiguayante' : `${inputAddress.value.trim()}, ${delivery.zone.name}${inputAddressRef.value.trim() ? ' · ' + inputAddressRef.value.trim() : ''}`],
-        ['Reparto', formatCLP(delivery.deliveryCost)],
         ...(!order.pendingPrice ? [['Neto impresión', displayTax(order).net], ['IVA impresión (19%)', displayTax(order).iva]] : []),
         ['Total con IVA', order.pendingPrice ? 'Por confirmar' : formatCLP(order.grandTotal)],
-        ...(!order.pendingPrice ? [
+        ...(!order.pendingPrice && !quoteOnly ? [
           [state.payMode === '50' ? 'Abono (50%)' : 'Pago (100%)', formatCLP(order.payNow)],
           ...(state.payMode === '50' ? [['Saldo', formatCLP(order.payBalance)]] : [])
         ] : [])
@@ -1805,13 +1733,11 @@
       }
     }
 
-    function openOrderModal() {
+    function openOrderModal(mode = 'payment') {
       if (!state.jobs.length || state.editingJob) return;
-      if (state.deliveryMode === 'delivery' && !inputAddress.value.trim()) {
-        showToast('Ingresa la dirección de entrega para continuar.');
-        inputAddress.focus();
-        return;
-      }
+      quoteOnly = mode === 'quote';
+      document.getElementById('orderModalTitle').textContent = quoteOnly ? 'Solicitar cotización' : 'Resumen del pedido';
+      btnPayOrder.textContent = quoteOnly ? 'Enviar cotización' : 'Pagar en Webpay';
       const text = buildOrderText();
       const order = getOrder();
       const { jobs } = order;
@@ -1822,10 +1748,11 @@
       btnShareDesign.hidden = testMode || !canShareFiles;
       btnDownloadTestEmail.hidden = !testMode;
       testSendPanel.hidden = Boolean(webpayEndpoint) || !testMode || testEmailSent;
-      btnPayOrder.disabled = testEmailSent || order.pendingPrice;
-      shareStatus.textContent = order.pendingPrice ? 'Confirma el precio del pedido antes de simular el pago.' : '';
+      btnPayOrder.disabled = !quoteOnly && (testEmailSent || order.pendingPrice);
+      shareStatus.textContent = !quoteOnly && order.pendingPrice ? 'El taller debe confirmar el precio antes del pago.' : '';
       originalFileBadge.hidden = false;
-      originalFileBadge.textContent = webpayEndpoint
+      originalFileBadge.textContent = quoteOnly ? 'Enviaremos tu solicitud al taller sin realizar un cobro.'
+        : productionPayment ? 'Paga en Webpay y recibe el comprobante por correo.' : webpayEndpoint
         ? 'Pago simulado en Webpay, sin cobro real. Usa una tarjeta de prueba.'
         : 'Pago simulado. El pedido se envía al taller y el comprobante al correo indicado, según el remitente habilitado.';
 
@@ -1970,9 +1897,6 @@
     selectEyeletSpacing.addEventListener('change', () => { state.eyeletSpacing = selectEyeletSpacing.value; updateAll(); });
     selectEyeletPlacement.addEventListener('change', () => { state.eyeletPlacement = selectEyeletPlacement.value; updateAll(); });
 
-    btnModePickup.addEventListener('click', () => { state.deliveryMode = 'pickup'; updateAll(); });
-    btnModeDelivery.addEventListener('click', () => { state.deliveryMode = 'delivery'; updateAll(); });
-    selectZone.addEventListener('change', () => { state.selectedZoneId = selectZone.value; updateAll(); });
 
     btnPay50.addEventListener('click', () => { state.payMode = '50'; updateAll(); });
     btnPay100.addEventListener('click', () => { state.payMode = '100'; updateAll(); });
@@ -2002,7 +1926,7 @@
       state.payMode = '100';
       state.deliveryMode = 'pickup';
       state.selectedZoneId = 'chiguayante';
-      for (const field of [inputClientName, inputClientPhone, inputClientEmail, inputAddress, inputAddressRef]) {
+      for (const field of [inputClientName, inputClientPhone, inputClientEmail]) {
         field.value = '';
       }
       wantInvoice.checked = false;
@@ -2028,7 +1952,8 @@
     inputQty.addEventListener('change', () => { inputQty.value = state.qty; });
 
     inputClientEmail.addEventListener('input', () => inputClientEmail.setCustomValidity(''));
-    document.getElementById('btnSendOrder').addEventListener('click', openOrderModal);
+    document.getElementById('btnSendOrder').addEventListener('click', () => openOrderModal());
+    document.getElementById('btnQuoteOrder').addEventListener('click', () => openOrderModal('quote'));
     function goToCart() {
       const title = document.getElementById('cartTitle');
       title.scrollIntoView({
@@ -2053,7 +1978,7 @@
                 class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">WhatsApp (ej: 56979801949)</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1">WhatsApp (ej: 56988236611)</label>
               <input id="cfgShopWhatsapp" type="text" value="${state.config.shopWhatsapp}"
                 class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" />
             </div>
