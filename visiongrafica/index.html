@@ -77,6 +77,7 @@
     .dimension-unit-option span { display: flex; justify-content: center; align-items: center; min-height: 2.75rem; padding: .35rem .6rem; border: 1px solid transparent; border-radius: .55rem; color: #475569; font-weight: 600; }
     .dimension-unit-option input:checked + span { border-color: #a5b4fc; background: white; color: #3730a3; }
     .dimension-unit-option input:focus-visible + span { outline: 2px solid #4f46e5; outline-offset: 2px; }
+    .dimension-unit-option input:disabled + span { cursor: default; color: #64748b; opacity: .65; }
     #dimensionRatio .dimension-unit-option span { font-size: .8125rem; }
     #savedJobPanel { background: #203558; }
     #btnQuoteOrder { background: #c7d2fe; color: #28245f; }
@@ -261,7 +262,7 @@
             </div>
           </fieldset>
           <div id="customDimensions" class="space-y-4">
-            <fieldset id="dimensionRatio" aria-label="Proporción de impresión">
+            <fieldset id="dimensionRatio" aria-label="Proporción de impresión" aria-describedby="dimensionRatioHint">
               <div class="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1">
                 <label class="dimension-unit-option">
                   <input id="ratioFree" class="sr-only" type="radio" name="dimensionRatio" value="free" checked />
@@ -272,6 +273,7 @@
                   <span>Proporción bloqueada</span>
                 </label>
               </div>
+              <p id="dimensionRatioHint" hidden class="mt-1 text-xs text-slate-600">Tu imagen conserva su forma. Al cambiar el ancho o el alto, la otra medida se ajusta sola.</p>
             </fieldset>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -1287,7 +1289,7 @@
       ctx.restore();
 
       if (state.image) {
-        const scale = quote.mat.roller ? Math.min(drawW / state.naturalWidth, drawH / state.naturalHeight) : null;
+        const scale = quote.mat.roller || state.originalFile ? Math.min(drawW / state.naturalWidth, drawH / state.naturalHeight) : null;
         const imageW = scale === null ? drawW : state.naturalWidth * scale;
         const imageH = scale === null ? drawH : state.naturalHeight * scale;
         ctx.drawImage(state.image, x + (drawW - imageW) / 2, y + (drawH - imageH) / 2, imageW, imageH);
@@ -1417,6 +1419,8 @@
 
       ratioFree.checked = !state.lockRatio;
       ratioLocked.checked = state.lockRatio;
+      ratioFree.disabled = Boolean(state.originalFile);
+      document.getElementById('dimensionRatioHint').hidden = !state.originalFile;
 
       renderMaterials();
       document.getElementById('pendonFinishing').hidden = quote.mat.id !== 'pendon_tubos';
