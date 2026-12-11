@@ -116,6 +116,12 @@
     #imageScalePercent { color: #1e1b4b; }
     #dimensionRatioWarning { color: #fecaca; background: #541d35; border: 1px solid #f87171; }
     #rollerFields label, #rollerDimensionsHint { color: #334155; }
+    .measure-stepper { display: flex; width: 100%; overflow: hidden; border: 1px solid #cbd5e1; border-radius: .75rem; background: #f8fafc; }
+    .measure-stepper:focus-within { outline: 2px solid #a5b4fc; outline-offset: 1px; }
+    .measure-stepper input { flex: 1; width: 0; min-width: 0; padding: .4rem .5rem; color: #0f172a; background: transparent; outline: none; appearance: textfield; }
+    .measure-stepper input::-webkit-inner-spin-button, .measure-stepper input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+    .measure-stepper button { flex: 0 0 2.75rem; min-height: 2.75rem; border-left: 1px solid #cbd5e1; color: #31216b; font-weight: 800; }
+    .measure-stepper button:hover, .measure-stepper button:focus-visible { background: #e0e7ff; }
     @media (min-width: 1024px) {
       .vg-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.4rem; }
       .vg-options { grid-column: 2; grid-row: 1; }
@@ -284,13 +290,19 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label for="inputWidth" class="block text-xs font-medium text-slate-600 mb-1">Ancho (cm)</label>
-                <input id="inputWidth" type="number" min="0" max="1000" step="any" inputmode="decimal" value="0"
-                  class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                <div class="measure-stepper">
+                  <input id="inputWidth" type="number" min="0" max="1000" step="any" inputmode="decimal" value="0" />
+                  <button type="button" data-measure-step="-1" aria-label="Disminuir ancho">↓</button>
+                  <button type="button" data-measure-step="1" aria-label="Aumentar ancho">↑</button>
+                </div>
               </div>
               <div>
                 <label for="inputHeight" class="block text-xs font-medium text-slate-600 mb-1">Alto (cm)</label>
-                <input id="inputHeight" type="number" min="0" max="1000" step="any" inputmode="decimal" value="0"
-                  class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                <div class="measure-stepper">
+                  <input id="inputHeight" type="number" min="0" max="1000" step="any" inputmode="decimal" value="0" />
+                  <button type="button" data-measure-step="-1" aria-label="Disminuir alto">↓</button>
+                  <button type="button" data-measure-step="1" aria-label="Aumentar alto">↑</button>
+                </div>
               </div>
             </div>
 
@@ -336,8 +348,11 @@
           </div>
           <div id="rollerFields" hidden class="rounded-xl bg-slate-50 border border-slate-200 p-3">
             <label class="block font-semibold" for="rollerHeight">Alto de la gráfica (cm)</label>
-            <input id="rollerHeight" type="number" min="5" max="200" step="any" inputmode="decimal" value="200"
-              class="w-full px-3 py-2 my-1 bg-white border border-slate-300 rounded-xl" />
+            <div class="measure-stepper my-1">
+              <input id="rollerHeight" type="number" min="5" max="200" step="any" inputmode="decimal" value="200" />
+              <button type="button" data-measure-step="-1" aria-label="Disminuir alto del Roller">↓</button>
+              <button type="button" data-measure-step="1" aria-label="Aumentar alto del Roller">↑</button>
+            </div>
             <p id="rollerDimensionsHint" class="text-sm text-slate-600">Ancho fijo de 80 cm. Alto máximo de 200 cm.</p>
           </div>
         </div>
@@ -1883,6 +1898,17 @@
       });
       syncDimensionInputs();
       updateAll();
+    });
+
+    document.querySelector('.vg-measures').addEventListener('click', event => {
+      const button = event.target.closest('[data-measure-step]');
+      if (!button) return;
+      const input = button.closest('.measure-stepper').querySelector('input');
+      const factor = centimetersPerUnit();
+      const next = readCentimeters(input) + Number(button.dataset.measureStep);
+      const clamped = Math.max(Number(input.min) * factor, Math.min(Number(input.max) * factor, next));
+      input.value = dimensionValue(clamped);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
     });
 
     inputWidth.addEventListener('input', () => {
