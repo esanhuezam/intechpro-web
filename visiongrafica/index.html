@@ -74,8 +74,9 @@
     }
     #cartTitle { scroll-margin-top: 5rem; }
     #savedJobPanel { background: #203558; }
-    #btnQuoteOrder { background: #facc15; color: #352603; }
-    #btnQuoteOrder:not(:disabled):hover { background: #fde047; }
+    #btnQuoteOrder { background: #c7d2fe; color: #28245f; }
+    #btnQuoteOrder:not(:disabled):hover { background: #e0e7ff; }
+    #quoteCartNotice:not(:empty) { margin-bottom: .5rem; padding: .625rem .75rem; border-radius: .625rem; background: #312e81; color: #eef2ff; }
     #savedJobs button { min-height: 2.5rem; padding: 0 .5rem; }
     button:disabled { opacity: .55; cursor: default; }
     #btnAddJob { width: 100%; min-height: 3rem; padding: .65rem .9rem; border-radius: .75rem; background: #c4b5fd; color: #251248; }
@@ -441,9 +442,10 @@
           <p id="paymentNote" hidden class="text-sm text-slate-300">Pago simulado durante las pruebas.</p>
 
           <div class="pt-1">
-            <button id="btnQuoteOrder" type="button" hidden class="mb-2 w-full rounded-xl bg-indigo-500 px-4 py-3 text-sm font-bold text-white">
+            <button id="btnQuoteOrder" type="button" hidden aria-describedby="quoteCartNotice" class="mb-2 w-full rounded-xl px-4 py-3 text-sm font-bold">
               Solicitar cotización
             </button>
+            <p id="quoteCartNotice" role="status" class="text-sm"></p>
             <button id="btnSendOrder" type="button"
               class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1116,7 +1118,8 @@
       document.getElementById('btnEmptyCart').disabled = !hasJobs;
       const checkoutDisabled = !hasJobs || !!state.editingJob;
       document.getElementById('btnSendOrder').disabled = checkoutDisabled;
-      document.getElementById('btnQuoteOrder').disabled = checkoutDisabled;
+      document.getElementById('btnQuoteOrder').disabled = !!state.editingJob;
+      if (hasJobs) document.getElementById('quoteCartNotice').textContent = '';
       document.getElementById('jobsTotal').textContent = totalFormatted;
       const list = document.getElementById('savedJobs');
       list.replaceChildren(...state.jobs.map((job, index) => {
@@ -1922,7 +1925,13 @@
 
     inputClientEmail.addEventListener('input', () => inputClientEmail.setCustomValidity(''));
     document.getElementById('btnSendOrder').addEventListener('click', () => openOrderModal());
-    document.getElementById('btnQuoteOrder').addEventListener('click', () => openOrderModal('quote'));
+    document.getElementById('btnQuoteOrder').addEventListener('click', () => {
+      if (!state.jobs.length) {
+        document.getElementById('quoteCartNotice').textContent = 'Primero agrega al menos un trabajo al carro para solicitar una cotización.';
+        return;
+      }
+      openOrderModal('quote');
+    });
     function goToCart() {
       const title = document.getElementById('cartTitle');
       title.scrollIntoView({
