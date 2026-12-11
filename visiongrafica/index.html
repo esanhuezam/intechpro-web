@@ -342,8 +342,17 @@
         <!-- Step 3: Material -->
         <div class="vg-materials bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
           <h2 class="text-sm font-bold text-slate-900">Material</h2>
-          <p class="text-sm text-slate-600">Mínimo facturable de 0,5 m² por unidad.</p>
+          <p class="text-sm text-slate-600">Mínimo facturable de 1 m² por unidad.</p>
           <div id="materialList" class="space-y-2"></div>
+          <div id="pendonFinishing" hidden class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <label for="tubePlacement" class="block text-sm font-semibold text-slate-900">Tubos de PVC con bolsillo</label>
+            <select id="tubePlacement" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+              <option value="">Sin tubos</option>
+              <option value="top">Solo arriba</option>
+              <option value="both">Arriba y abajo</option>
+            </select>
+            <p id="tubePrice" class="text-xs text-slate-700"></p>
+          </div>
         </div>
 
         <!-- Step 4: Ojetillos (OFF by default) -->
@@ -413,11 +422,15 @@
               <span id="summaryEyeletsLabel">Ojetillos (0 unid.)</span>
               <span id="summaryEyeletsNet" class="font-medium">+$0</span>
             </div>
+            <div id="summaryTubesRow" hidden class="flex justify-between gap-2 text-indigo-200">
+              <span id="summaryTubesLabel"></span>
+              <span id="summaryTubesNet" class="shrink-0 font-medium"></span>
+            </div>
             <div id="summaryMinRow" class="hidden flex justify-between text-indigo-300">
               <span id="minimumMessage"></span>
             </div>
             <div class="flex justify-between text-slate-300 pt-1 border-t border-slate-800/80">
-              <span>Subtotal neto impresión</span>
+              <span>Subtotal neto del trabajo</span>
               <span id="summaryNetSubtotal" class="font-medium text-white">$9.000</span>
             </div>
             <div class="flex justify-between text-slate-300">
@@ -637,11 +650,16 @@
 
   <script>
     const IVA_RATE = 0.19;
-    const MIN_PRINT_AREA = 0.5;
+    const MIN_PRINT_AREA = 1;
+    const TUBE_NET_PER_METER = 2500;
+    const TUBE_PLACEMENTS = {
+      top: { count: 1, label: 'Tubo con bolsillo arriba' },
+      both: { count: 2, label: 'Tubos con bolsillo arriba y abajo' },
+    };
 
     const DEFAULT_MATERIALS = [
       { id: 'lienzo_pvc', name: 'Lienzo PVC', desc: 'Para exteriores y letreros. Puedes agregar ojetillos.', netPricePerSqm: 9000, supportsEyelets: true },
-      { id: 'pendon_tubos', name: 'Pendón con tubos de PVC', desc: 'Para colgar con tubos, sin ojetillos.', netPricePerSqm: 9000, supportsEyelets: false },
+      { id: 'pendon_tubos', name: 'Pendón', desc: 'Impreso en tela PVC. Puedes agregar tubos con bolsillo.', netPricePerSqm: 9000, supportsEyelets: false },
       { id: 'vinilo', name: 'Vinilo Adhesivo', desc: 'Para vidrios, muros lisos, vehículos y gráficas.', netPricePerSqm: 12000, supportsEyelets: false },
       { id: 'one_way_vision', name: 'One Way Vision', desc: 'Microperforado para gráfica vehicular. Instalación se cotiza aparte.', netPricePerSqm: 15000, supportsEyelets: false },
       { id: 'roller', name: 'Pendón Roller', desc: 'Estructura de 0,8 × 2 m con tela impresa montada.', roller: true, baseNet: 32000, netPricePerSqm: 12000, supportsEyelets: false }
@@ -710,6 +728,7 @@
       dimensionsBeforeFit: null,
       originalDimensions: null,
       rollerHeightCm: 200,
+      tubePlacement: '',
       selectedMaterialId: 'lienzo_pvc',
       eyeletsEnabled: false, // Sin ojetillos por defecto
       eyeletSpacing: 'auto',
@@ -1045,8 +1064,11 @@
       const printNetUnit = (mat.baseNet ?? 0) + billableArea * (mat.netPricePerSqm ?? 0);
       const eyelets = valid ? computeEyeletPositions(wCm, hCm) : [];
       const eyeletNetUnit = eyelets.length * state.config.eyeletNetPrice;
+      const tubePlacement = mat.id === 'pendon_tubos' ? state.tubePlacement : '';
+      const tubes = TUBE_PLACEMENTS[tubePlacement];
+      const tubeNetUnit = valid && tubes ? TUBE_NET_PER_METER * Math.max(1, wCm / 100) * tubes.count : 0;
 
-      let unitNet = printNetUnit + eyeletNetUnit;
+      let unitNet = printNetUnit + eyeletNetUnit + tubeNetUnit;
       let minApplied = false;
       if (valid && unitNet < state.config.minOrderNetPrice) {
         unitNet = state.config.minOrderNetPrice;
@@ -1063,6 +1085,9 @@
         printNetTotal: printNetUnit * qty,
         eyelets,
         eyeletNetTotal: eyeletNetUnit * qty,
+        tubePlacement,
+        tubeLabel: tubes?.label,
+        tubeNetTotal: tubeNetUnit * qty,
         netSubtotal,
         ivaAmount,
         deliveryCost,
@@ -1081,15 +1106,15 @@
     }
 
     function describeJob(quote) {
-      return `${quote.mat.name} · ${formatDimensions(quote.wCm, quote.hCm)} · ${quote.qty} unid.`;
+      return [quote.mat.name, formatDimensions(quote.wCm, quote.hCm), `${quote.qty} unid.`, quote.tubeLabel].filter(Boolean).join(' · ');
     }
 
     function captureDraft() {
-      const { selectedMaterialId, qty, rollerHeightCm, eyeletsEnabled, eyeletSpacing,
+      const { selectedMaterialId, qty, rollerHeightCm, tubePlacement, eyeletsEnabled, eyeletSpacing,
         eyeletPlacement, widthCm, heightCm, lockRatio, dimensionsBeforeFit, originalDimensions, image,
         originalFile, fileName, fileSizeMB, naturalWidth, naturalHeight, aspectRatio,
         showPreview } = state;
-      return { selectedMaterialId, qty, rollerHeightCm, eyeletsEnabled, eyeletSpacing,
+      return { selectedMaterialId, qty, rollerHeightCm, tubePlacement, eyeletsEnabled, eyeletSpacing,
         eyeletPlacement, widthCm, heightCm, lockRatio, dimensionsBeforeFit, originalDimensions, image,
         originalFile, fileName, fileSizeMB, naturalWidth, naturalHeight, aspectRatio,
         showPreview };
@@ -1114,6 +1139,7 @@
       state.selectedMaterialId = 'lienzo_pvc';
       state.qty = 1;
       state.rollerHeightCm = 200;
+      state.tubePlacement = '';
       state.eyeletsEnabled = false;
       state.eyeletSpacing = 'auto';
       state.eyeletPlacement = 'all';
@@ -1398,6 +1424,10 @@
       }
 
       renderMaterials();
+      document.getElementById('pendonFinishing').hidden = quote.mat.id !== 'pendon_tubos';
+      document.getElementById('tubePlacement').value = state.tubePlacement;
+      document.getElementById('tubePrice').textContent =
+        `${taxDetails({ netSubtotal: TUBE_NET_PER_METER, ivaAmount: TUBE_NET_PER_METER * IVA_RATE })} por metro lineal de tubo con bolsillo, con mínimo de 1 m por lado.`;
 
       toggleEyelets.checked = state.eyeletsEnabled;
       toggleEyelets.disabled = !quote.mat.supportsEyelets;
@@ -1459,9 +1489,13 @@
         summaryEyeletsRow.classList.add('hidden');
       }
 
+      document.getElementById('summaryTubesRow').hidden = !quote.tubeNetTotal;
+      document.getElementById('summaryTubesLabel').textContent = quote.tubeLabel || '';
+      document.getElementById('summaryTubesNet').textContent = formatCLP(quote.tubeNetTotal);
+
       const areaMinimum = quote.valid && quote.areaSqm < MIN_PRINT_AREA;
       document.getElementById('minimumMessage').textContent = areaMinimum
-        ? 'Se cobra un mínimo de 0,5 m² por unidad. Las medidas de impresión se mantienen.'
+        ? 'Se cobra un mínimo de 1 m² por unidad. Las medidas de impresión se mantienen.'
         : 'Mínimo de producción aplicado.';
       if (areaMinimum || quote.minApplied) {
         summaryMinRow.classList.remove('hidden');
@@ -1494,7 +1528,7 @@
           '',
           `Trabajo ${index + 1} · ${describeJob(quote)}`,
           `Archivo: ${file?.name ?? 'Pendiente'}`,
-          quote.areaSqm < MIN_PRINT_AREA ? 'Mínimo facturable: 0,5 m² por unidad.' : null,
+          quote.areaSqm < MIN_PRINT_AREA ? 'Mínimo facturable: 1 m² por unidad.' : null,
           quote.mat.id === 'one_way_vision' ? 'Instalación de gráfica vehicular se cotiza aparte.' : null,
           quote.eyelets.length ? `Ojetillos: ${quote.eyelets.length} por unidad` : null,
           quote.pendingPrice ? 'Precio por confirmar con el taller.' : `${taxDetails(quote)} · Total ${displayTax(quote).total}`
@@ -1545,7 +1579,8 @@
         jobs: order.jobs.map(({ quote, draft }) => ({
           material: quote.mat.id, width: quote.wCm, height: quote.hCm, qty: quote.qty,
           eyeletSpacing: quote.eyelets.length ? draft.eyeletSpacing : null,
-          eyeletPlacement: draft.eyeletPlacement
+          eyeletPlacement: draft.eyeletPlacement,
+          tubePlacement: quote.tubePlacement
         }))
       }));
       for (const { file } of order.jobs) if (file) form.append('files', file, file.name);
@@ -1700,10 +1735,10 @@
         price.className = 'text-sm font-semibold text-slate-900';
         price.textContent = quote.pendingPrice ? 'Precio por confirmar' : `${taxDetails(quote)} · Total ${displayTax(quote).total}`;
         item.append(product, dimensions, original, price);
-        if (quote.eyelets.length || quote.mat.id === 'one_way_vision') {
+        if (quote.tubeLabel || quote.eyelets.length || quote.mat.id === 'one_way_vision') {
           const note = document.createElement('p');
           note.className = 'text-sm text-slate-600';
-          note.textContent = quote.eyelets.length ? `${quote.eyelets.length} ojetillos por unidad` : 'Instalación se cotiza aparte.';
+          note.textContent = quote.tubeLabel || (quote.eyelets.length ? `${quote.eyelets.length} ojetillos por unidad` : 'Instalación se cotiza aparte.');
           item.append(note);
         }
         return item;
@@ -1930,6 +1965,10 @@
     });
 
     toggleEyelets.addEventListener('change', () => { state.eyeletsEnabled = toggleEyelets.checked; updateAll(); });
+    document.getElementById('tubePlacement').addEventListener('change', event => {
+      state.tubePlacement = event.target.value;
+      updateAll();
+    });
     selectEyeletSpacing.addEventListener('change', () => { state.eyeletSpacing = selectEyeletSpacing.value; updateAll(); });
     selectEyeletPlacement.addEventListener('change', () => { state.eyeletPlacement = selectEyeletPlacement.value; updateAll(); });
 
