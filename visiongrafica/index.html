@@ -384,7 +384,7 @@
               </div>
             </div>
             <p id="eyeletSpacingInfo" class="text-xs text-slate-600"></p>
-            <div class="flex items-center justify-between text-xs bg-amber-50 text-amber-900 border border-amber-200 rounded-xl px-3 py-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 text-amber-900 border border-amber-200 rounded-xl px-3 py-2">
               <span id="eyeletsCountText">0 ojetillos calculados</span>
               <span id="eyeletsExtraPriceText" class="font-semibold">+$0 + IVA</span>
             </div>
@@ -450,7 +450,7 @@
           <p id="paymentNote" hidden class="text-sm text-slate-300">Pago simulado durante las pruebas.</p>
 
           <div class="pt-1">
-            <button id="btnQuoteOrder" type="button" hidden aria-describedby="quoteCartNotice" class="mb-2 w-full rounded-xl px-4 py-3 text-sm font-bold">
+            <button id="btnQuoteOrder" type="button" hidden aria-describedby="quoteCartNotice" class="mb-3 w-full rounded-xl px-4 py-3 text-sm font-bold">
               Solicitar cotización
             </button>
             <p id="quoteCartNotice" role="status" class="text-sm"></p>
@@ -569,6 +569,10 @@
                 class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
             </div>
           </div>
+          <div>
+            <label for="orderComment" class="block text-xs font-medium text-slate-600 mb-1">Comentario adicional (opcional)</label>
+            <textarea id="orderComment" rows="3" maxlength="500" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-base"></textarea>
+          </div>
           <label class="flex items-center gap-2 font-semibold text-slate-800">
             <input id="wantInvoice" type="checkbox" aria-controls="billingFields" />
             Necesito factura
@@ -636,11 +640,11 @@
     const MIN_PRINT_AREA = 0.5;
 
     const DEFAULT_MATERIALS = [
-      { id: 'lienzo_pvc', name: 'Lienzo PVC', desc: 'Ideal para exteriores, pendones y letreros.', netPricePerSqm: 9000, supportsEyelets: true },
+      { id: 'lienzo_pvc', name: 'Lienzo PVC', desc: 'Para exteriores y letreros. Puedes agregar ojetillos.', netPricePerSqm: 9000, supportsEyelets: true },
+      { id: 'pendon_tubos', name: 'Pendón con tubos de PVC', desc: 'Para colgar con tubos, sin ojetillos.', netPricePerSqm: 9000, supportsEyelets: false },
       { id: 'vinilo', name: 'Vinilo Adhesivo', desc: 'Para vidrios, muros lisos, vehículos y gráficas.', netPricePerSqm: 12000, supportsEyelets: false },
       { id: 'one_way_vision', name: 'One Way Vision', desc: 'Microperforado para gráfica vehicular. Instalación se cotiza aparte.', netPricePerSqm: 15000, supportsEyelets: false },
-      { id: 'roller', name: 'Pendón Roller', desc: 'Estructura de 0,8 × 2 m con tela impresa montada.', roller: true, baseNet: 32000, netPricePerSqm: 12000, supportsEyelets: false },
-      { id: 'pendon_tubos', name: 'Pendón con tubos de PVC', desc: 'Pendón suspendido con tubos de PVC.', netPricePerSqm: null, supportsEyelets: false }
+      { id: 'roller', name: 'Pendón Roller', desc: 'Estructura de 0,8 × 2 m con tela impresa montada.', roller: true, baseNet: 32000, netPricePerSqm: 12000, supportsEyelets: false }
     ];
 
     const DEFAULT_ZONES = [
@@ -654,7 +658,7 @@
     const DEFAULT_CONFIG = {
       shopEmail: 'visiongrafic@gmail.com',
       shopWhatsapp: '56988236611',
-      eyeletNetPrice: 420,
+      eyeletNetPrice: 500,
       minOrderNetPrice: 4202,
       materials: JSON.parse(JSON.stringify(DEFAULT_MATERIALS)),
       zones: JSON.parse(JSON.stringify(DEFAULT_ZONES))
@@ -669,9 +673,10 @@
             return {
               ...parsed,
               shopWhatsapp: DEFAULT_CONFIG.shopWhatsapp,
+              eyeletNetPrice: DEFAULT_CONFIG.eyeletNetPrice,
               materials: DEFAULT_MATERIALS.map(material => {
                 const saved = parsed.materials.find(item => item.id === material.id);
-                return { ...material, netPricePerSqm: material.id === 'vinilo' ? material.netPricePerSqm : (saved?.netPricePerSqm ?? material.netPricePerSqm) };
+                return { ...material, netPricePerSqm: ['vinilo', 'pendon_tubos'].includes(material.id) ? material.netPricePerSqm : (saved?.netPricePerSqm ?? material.netPricePerSqm) };
               })
             };
           }
@@ -761,6 +766,7 @@
     const inputClientName = document.getElementById('inputClientName');
     const inputClientPhone = document.getElementById('inputClientPhone');
     const inputClientEmail = document.getElementById('inputClientEmail');
+    const orderComment = document.getElementById('orderComment');
     const wantInvoice = document.getElementById('wantInvoice');
     const billingFields = document.getElementById('billingFields');
     const billingInputs = Array.from(billingFields.querySelectorAll('[data-billing]'));
@@ -830,11 +836,12 @@
       return '$' + Math.round(num).toLocaleString('es-CL');
     }
 
-    const formatMeasure = (cm, meters = cm >= 100) =>
+    const showMeters = cm => selectedDimensionUnit() === 'm' || cm > 100;
+    const formatMeasure = (cm, meters = showMeters(cm)) =>
       (meters ? cm / 100 : cm).toLocaleString('es-CL', { maximumFractionDigits: 3 });
 
     function formatDimensions(width, height) {
-      const meters = Math.max(width, height) >= 100;
+      const meters = showMeters(Math.max(width, height));
       return `${formatMeasure(width, meters)} × ${formatMeasure(height, meters)} ${meters ? 'm' : 'cm'}`;
     }
 
@@ -1298,7 +1305,9 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      ctx.fillText(`${formatMeasure(quote.wCm)} ${quote.wCm >= 100 ? 'm' : 'cm'}`, x + drawW / 2, y - 18);
+      const meters = showMeters(Math.max(quote.wCm, quote.hCm));
+      const unit = meters ? 'm' : 'cm';
+      ctx.fillText(`${formatMeasure(quote.wCm, meters)} ${unit}`, x + drawW / 2, y - 18);
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -1309,7 +1318,7 @@
       ctx.save();
       ctx.translate(x - 20, y + drawH / 2);
       ctx.rotate(-Math.PI / 2);
-      ctx.fillText(`${formatMeasure(quote.hCm)} ${quote.hCm >= 100 ? 'm' : 'cm'}`, 0, 0);
+      ctx.fillText(`${formatMeasure(quote.hCm, meters)} ${unit}`, 0, 0);
       ctx.restore();
 
       ctx.beginPath();
@@ -1402,8 +1411,9 @@
         if (state.eyeletsEnabled) {
           eyeletsOptions.classList.remove('hidden');
           eyeletBadge.classList.remove('hidden');
-          eyeletsCountText.textContent = `${quote.eyelets.length} ojetillos (${formatCLP(state.config.eyeletNetPrice)} + IVA c/u)`;
-          eyeletsExtraPriceText.textContent = `+${formatCLP(quote.eyelets.length * state.config.eyeletNetPrice)} + IVA`;
+          const eyeletPrice = state.config.eyeletNetPrice;
+          eyeletsCountText.textContent = `${quote.eyelets.length} ojetillos por unidad (${formatCLP(eyeletPrice)} neto + ${formatCLP(eyeletPrice * IVA_RATE)} IVA c/u)`;
+          eyeletsExtraPriceText.textContent = taxDetails({ netSubtotal: quote.eyeletNetTotal, ivaAmount: quote.eyeletNetTotal * IVA_RATE });
           const gaps = [
             ...(state.eyeletPlacement !== 'sides' ? [['arriba y abajo', quote.wCm]] : []),
             ...(state.eyeletPlacement !== 'top_bottom' ? [['en los laterales', quote.hCm]] : []),
@@ -1477,6 +1487,7 @@
         asQuote ? 'SOLICITUD DE COTIZACIÓN — VISIÓN GRÁFICA (Chiguayante)' : 'PEDIDO — VISIÓN GRÁFICA (Chiguayante)',
         '=====================================',
         `Cliente: ${name} | Tel: ${phone} | Email: ${email}`,
+        orderComment.value.trim() ? `Comentario adicional: ${orderComment.value.trim()}` : null,
         wantInvoice.checked ? 'Solicita factura' : null,
         ...invoiceDetails().map(([label, value]) => `${label}: ${value}`),
         ...order.jobs.flatMap(({ quote, file }, index) => [
@@ -1823,6 +1834,7 @@
         button.textContent = `${formatMeasure(Number(button.dataset.presetWidth), unit === 'm')} ${unit}`;
       });
       syncDimensionInputs();
+      updateAll();
     });
 
     inputWidth.addEventListener('input', () => {
@@ -1947,7 +1959,7 @@
       state.draftBeforeEdit = null;
       state.deliveryMode = 'pickup';
       state.selectedZoneId = 'chiguayante';
-      for (const field of [inputClientName, inputClientPhone, inputClientEmail]) {
+      for (const field of [inputClientName, inputClientPhone, inputClientEmail, orderComment]) {
         field.value = '';
       }
       wantInvoice.checked = false;
