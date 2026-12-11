@@ -77,7 +77,6 @@
     .dimension-unit-option span { display: flex; justify-content: center; align-items: center; min-height: 2.75rem; padding: .35rem .6rem; border: 1px solid transparent; border-radius: .55rem; color: #475569; font-weight: 600; }
     .dimension-unit-option input:checked + span { border-color: #a5b4fc; background: white; color: #3730a3; }
     .dimension-unit-option input:focus-visible + span { outline: 2px solid #4f46e5; outline-offset: 2px; }
-    .dimension-unit-option input:disabled + span { cursor: default; color: #64748b; opacity: .65; }
     #dimensionRatio .dimension-unit-option span { font-size: .8125rem; }
     #savedJobPanel { background: #203558; }
     #btnQuoteOrder { background: #c7d2fe; color: #28245f; }
@@ -109,7 +108,14 @@
     #orderDetails > div { display: flex; justify-content: space-between; gap: .75rem; }
     #orderDetails dd { text-align: right; min-width: 0; }
     #orderDetails dt { flex: none; }
-    .vg-options > div:first-child { background: #241a46; }
+    .vg-measures { background: #241a46; color: #f8fafc; }
+    .vg-measures h2, .vg-measures legend, .vg-measures label:not(.dimension-unit-option),
+    #dimensionReading, #dimensionRatioHint, #originalSizeInfo, #imageScaleStatus { color: #ede9fe; }
+    #btnApplyScale, #btnOriginalSize { background: #ede9fe; color: #31216b; }
+    #btnApplyScale:hover, #btnOriginalSize:hover { background: white; }
+    #imageScalePercent { color: #1e1b4b; }
+    #dimensionRatioWarning { color: #fecaca; background: #541d35; border: 1px solid #f87171; }
+    #rollerFields label, #rollerDimensionsHint { color: #334155; }
     @media (min-width: 1024px) {
       .vg-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.4rem; }
       .vg-options { grid-column: 2; grid-row: 1; }
@@ -273,7 +279,7 @@
                   <span>Proporción bloqueada</span>
                 </label>
               </div>
-              <p id="dimensionRatioHint" hidden class="mt-1 text-xs text-slate-600">Tu imagen conserva su forma. Al cambiar el ancho o el alto, la otra medida se ajusta sola.</p>
+              <p id="dimensionRatioHint" hidden class="mt-1 text-xs">Al cambiar el ancho o el alto, la otra medida se ajusta sola.</p>
             </fieldset>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -289,6 +295,7 @@
             </div>
 
             <p id="dimensionReading" class="text-sm font-semibold text-slate-700"></p>
+            <p id="dimensionRatioWarning" role="status" hidden class="rounded-lg p-2.5 text-sm font-semibold">Estas medidas cambian la proporción original de la imagen y pueden estirarla. Selecciona Proporción bloqueada para recuperarla.</p>
             <div id="imageScaleControls" hidden class="space-y-2 border-t border-slate-200 pt-3">
               <label for="imageScalePercent" class="block text-xs font-medium text-slate-700">Escala de impresión (%)</label>
               <div class="flex flex-wrap items-center gap-2">
@@ -1289,7 +1296,8 @@
       ctx.restore();
 
       if (state.image) {
-        const scale = quote.mat.roller || state.originalFile ? Math.min(drawW / state.naturalWidth, drawH / state.naturalHeight) : null;
+        const preserveImageRatio = quote.mat.roller || (state.originalFile && state.lockRatio);
+        const scale = preserveImageRatio ? Math.min(drawW / state.naturalWidth, drawH / state.naturalHeight) : null;
         const imageW = scale === null ? drawW : state.naturalWidth * scale;
         const imageH = scale === null ? drawH : state.naturalHeight * scale;
         ctx.drawImage(state.image, x + (drawW - imageW) / 2, y + (drawH - imageH) / 2, imageW, imageH);
@@ -1419,8 +1427,11 @@
 
       ratioFree.checked = !state.lockRatio;
       ratioLocked.checked = state.lockRatio;
-      ratioFree.disabled = Boolean(state.originalFile);
-      document.getElementById('dimensionRatioHint').hidden = !state.originalFile;
+      document.getElementById('dimensionRatioHint').hidden = !state.originalFile || !state.lockRatio;
+      const ratioChanged = state.originalFile && !state.lockRatio && quote.valid && !quote.mat.roller &&
+        Math.min(Math.abs(quote.hCm - quote.wCm / state.aspectRatio),
+          Math.abs(quote.wCm - quote.hCm * state.aspectRatio)) > 0.051;
+      document.getElementById('dimensionRatioWarning').hidden = !ratioChanged;
 
       renderMaterials();
       document.getElementById('pendonFinishing').hidden = quote.mat.id !== 'pendon_tubos';
