@@ -73,6 +73,10 @@
       background: #d1fae5; color: #064e3b; font-size: .75rem; font-weight: 800;
     }
     #cartTitle { scroll-margin-top: 5rem; }
+    .dimension-unit-option { cursor: pointer; }
+    .dimension-unit-option span { display: flex; justify-content: center; align-items: center; min-height: 2.75rem; padding: .35rem .6rem; border: 1px solid transparent; border-radius: .55rem; color: #475569; font-weight: 600; }
+    .dimension-unit-option input:checked + span { border-color: #a5b4fc; background: white; color: #3730a3; }
+    .dimension-unit-option input:focus-visible + span { outline: 2px solid #4f46e5; outline-offset: 2px; }
     #savedJobPanel { background: #203558; }
     #btnQuoteOrder { background: #c7d2fe; color: #28245f; }
     #btnQuoteOrder:not(:disabled):hover { background: #e0e7ff; }
@@ -253,13 +257,20 @@
 
         <!-- Step 2: Dimensions -->
         <div class="vg-measures bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-900">Medidas de impresión</h2>
-            <select id="dimensionUnit" aria-label="Unidad de medida" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-slate-800">
-              <option value="cm">cm</option>
-              <option value="m">m</option>
-            </select>
-          </div>
+          <h2 class="text-sm font-bold text-slate-900">Medidas de impresión</h2>
+          <fieldset id="dimensionUnit">
+            <legend class="mb-1.5 text-sm font-medium text-slate-700">Ingresar medidas en</legend>
+            <div class="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1">
+              <label class="dimension-unit-option">
+                <input class="sr-only" type="radio" name="dimensionUnit" value="cm" checked />
+                <span>Centímetros</span>
+              </label>
+              <label class="dimension-unit-option">
+                <input class="sr-only" type="radio" name="dimensionUnit" value="m" />
+                <span>Metros</span>
+              </label>
+            </div>
+          </fieldset>
           <div id="customDimensions" class="space-y-4">
             <button id="btnLockRatio" type="button"
               class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 transition-colors">
@@ -727,7 +738,8 @@
     const inputHeight = document.getElementById('inputHeight');
     const dimensionUnit = document.getElementById('dimensionUnit');
     const rollerHeightInput = document.getElementById('rollerHeight');
-    const centimetersPerUnit = () => dimensionUnit.value === 'm' ? 100 : 1;
+    const selectedDimensionUnit = () => dimensionUnit.querySelector('input:checked').value;
+    const centimetersPerUnit = () => selectedDimensionUnit() === 'm' ? 100 : 1;
     const dimensionValue = cm => Number((cm / centimetersPerUnit()).toFixed(6));
     const readCentimeters = input => Number((Number(input.value) * centimetersPerUnit()).toFixed(6));
     const btnLockRatio = document.getElementById('btnLockRatio');
@@ -1797,7 +1809,7 @@
     btnLoadSample.addEventListener('click', () => createSampleImage(true));
 
     dimensionUnit.addEventListener('change', () => {
-      const unit = dimensionUnit.value;
+      const unit = selectedDimensionUnit();
       for (const [input, label, maximum] of [
         [inputWidth, 'Ancho', 1000], [inputHeight, 'Alto', 1000], [rollerHeightInput, 'Alto de la gráfica', 200],
       ]) {
