@@ -73,6 +73,9 @@
       background: #d1fae5; color: #064e3b; font-size: .75rem; font-weight: 800;
     }
     #cartTitle { scroll-margin-top: 5rem; }
+    #savedJobPanel { background: #203558; }
+    #btnQuoteOrder { background: #facc15; color: #352603; }
+    #btnQuoteOrder:not(:disabled):hover { background: #fde047; }
     #savedJobs button { min-height: 2.5rem; padding: 0 .5rem; }
     button:disabled { opacity: .55; cursor: default; }
     #btnAddJob { width: 100%; min-height: 3rem; padding: .65rem .9rem; border-radius: .75rem; background: #c4b5fd; color: #251248; }
@@ -176,7 +179,7 @@
               <h2 class="text-sm font-bold text-slate-900">Adjunta tu diseño</h2>
               <p class="text-xs text-slate-500">Opcional para calcular el precio. Formatos PNG, JPG y WebP.</p>
             </div>
-            <button id="btnClearJob" type="button" class="text-sm font-semibold underline">Comenzar de cero</button>
+            <button id="btnClearJob" type="button" class="text-sm font-semibold underline">Limpiar cotización y carro</button>
             <button id="btnLoadSample" type="button"
               class="text-xs font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 rounded-lg transition-colors">
               Usar ejemplo
@@ -220,7 +223,7 @@
           </div>
 
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-            <span id="previewDimensionsText">Medidas: 100 × 100 cm (1,00 m²)</span>
+            <span id="previewDimensionsText">Medidas: 0 × 0 cm (0,00 m²)</span>
             <span id="previewResolutionText">Resolución estimada: 38 DPI</span>
           </div>
 
@@ -281,6 +284,7 @@
             </div>
           </div>
 
+          <p id="dimensionReading" class="text-sm font-semibold text-slate-700"></p>
           <div id="imageScaleControls" hidden class="space-y-2 border-t border-slate-200 pt-3">
             <label for="imageScalePercent" class="block text-xs font-medium text-slate-700">Escala de impresión (%)</label>
             <div class="flex flex-wrap items-center gap-2">
@@ -355,9 +359,10 @@
               <div>
                 <label for="selectEyeletSpacing" class="block text-xs font-medium text-slate-600 mb-1">Separación</label>
                 <select id="selectEyeletSpacing" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="30">Cada 30 cm</option>
-                  <option value="50" selected>Cada 50 cm</option>
+                  <option value="auto" selected>Automática (recomendada)</option>
                   <option value="corners">Solo 4 esquinas</option>
+                  <option value="max50">Hasta 50 cm entre ojetillos</option>
+                  <option value="max30">Hasta 30 cm entre ojetillos</option>
                 </select>
               </div>
               <div>
@@ -369,6 +374,7 @@
                 </select>
               </div>
             </div>
+            <p id="eyeletSpacingInfo" class="text-xs text-slate-600"></p>
             <div class="flex items-center justify-between text-xs bg-amber-50 text-amber-900 border border-amber-200 rounded-xl px-3 py-2">
               <span id="eyeletsCountText">0 ojetillos calculados</span>
               <span id="eyeletsExtraPriceText" class="font-semibold">+$0 + IVA</span>
@@ -377,8 +383,6 @@
         </div>
 
         <!-- Step 5: Delivery & Contact Info -->
-        <p class="text-sm text-slate-700">Retiro en taller · Los Castaños 356, Chiguayante</p>
-
         <!-- Step 6: Detailed Summary, Deposit & Submit -->
         <div class="vg-summary bg-slate-900 text-white rounded-2xl shadow-md p-5 space-y-4">
           <div class="flex items-center justify-between gap-3">
@@ -422,7 +426,7 @@
             <button id="btnAddJob" type="button" class="text-sm font-bold">Agregar trabajo al carro</button>
             <button id="btnCancelEdit" type="button" hidden class="px-2 text-sm underline">Cancelar edición</button>
           </div>
-          <div id="savedJobPanel" class="border-t border-slate-700 pt-3">
+          <div id="savedJobPanel" class="rounded-xl border border-slate-600 p-4">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-lg font-bold" tabindex="-1" id="cartTitle">Carro</h2>
               <button id="btnEmptyCart" type="button" class="px-2 py-2 text-sm underline">Vaciar carro</button>
@@ -625,7 +629,7 @@
       { id: 'lienzo_pvc', name: 'Lienzo PVC 13 oz', desc: 'Ideal para exteriores, pendones y letreros.', netPricePerSqm: 9000, supportsEyelets: true },
       { id: 'vinilo', name: 'Vinilo Adhesivo', desc: 'Para vidrios, muros lisos, vehículos y gráficas.', netPricePerSqm: 12000, supportsEyelets: false },
       { id: 'one_way_vision', name: 'One Way Vision', desc: 'Microperforado para gráfica vehicular. Instalación se cotiza aparte.', netPricePerSqm: 15000, supportsEyelets: false },
-      { id: 'roller', name: 'Pendón Roller', desc: 'Estructura de 80 × 200 cm con tela impresa montada.', roller: true, baseNet: 32000, netPricePerSqm: 12000, supportsEyelets: false },
+      { id: 'roller', name: 'Pendón Roller', desc: 'Estructura de 0,8 × 2 m con tela impresa montada.', roller: true, baseNet: 32000, netPricePerSqm: 12000, supportsEyelets: false },
       { id: 'pendon_tubos', name: 'Pendón con tubos de PVC', desc: 'Pendón suspendido con tubos de PVC.', netPricePerSqm: null, supportsEyelets: false }
     ];
 
@@ -693,7 +697,7 @@
       rollerHeightCm: 200,
       selectedMaterialId: 'lienzo_pvc',
       eyeletsEnabled: false, // Sin ojetillos por defecto
-      eyeletSpacing: '50',
+      eyeletSpacing: 'auto',
       eyeletPlacement: 'all',
       qty: 1,
       deliveryMode: 'pickup',
@@ -808,6 +812,14 @@
 
     function formatCLP(num) {
       return '$' + Math.round(num).toLocaleString('es-CL');
+    }
+
+    const formatMeasure = (cm, meters = cm >= 100) =>
+      (meters ? cm / 100 : cm).toLocaleString('es-CL', { maximumFractionDigits: 3 });
+
+    function formatDimensions(width, height) {
+      const meters = Math.max(width, height) >= 100;
+      return `${formatMeasure(width, meters)} × ${formatMeasure(height, meters)} ${meters ? 'm' : 'cm'}`;
     }
 
     function displayTax({ netSubtotal, ivaAmount }) {
@@ -946,7 +958,7 @@
       syncDimensionInputs();
       imageScalePercent.value = String(percent);
       updateAll();
-      imageScaleStatus.textContent = `Medidas aplicadas: ${widthCm} × ${heightCm} cm.`;
+      imageScaleStatus.textContent = `Medidas aplicadas: ${formatDimensions(widthCm, heightCm)}.`;
     }
 
     function getSelectedMaterial() {
@@ -955,6 +967,11 @@
 
     function getSelectedZone() {
       return state.config.zones.find(z => z.id === state.selectedZoneId) || state.config.zones[0];
+    }
+
+    function eyeletIntervals(lengthCm, spacing) {
+      if (spacing === 'corners' || (spacing === 'auto' && lengthCm <= 100)) return 1;
+      return Math.max(1, Math.ceil(lengthCm / (spacing === 'auto' ? 60 : Number(spacing.slice(3)))));
     }
 
     function computeEyeletPositions(wCm, hCm) {
@@ -966,14 +983,8 @@
       const pts = [];
 
       function edgePoints(lengthCm) {
-        if (spacing === 'corners') return [0, 1];
-        const step = Number(spacing);
-        const count = Math.max(2, Math.floor(lengthCm / step) + 1);
-        const arr = [];
-        for (let i = 0; i < count; i++) {
-          arr.push(i / (count - 1));
-        }
-        return arr;
+        const intervals = eyeletIntervals(lengthCm, spacing);
+        return Array.from({ length: intervals + 1 }, (_, index) => index / intervals);
       }
 
       const topBot = edgePoints(wCm);
@@ -1046,7 +1057,7 @@
     }
 
     function describeJob(quote) {
-      return `${quote.mat.name} · ${quote.wCm} × ${quote.hCm} cm · ${quote.qty} unid.`;
+      return `${quote.mat.name} · ${formatDimensions(quote.wCm, quote.hCm)} · ${quote.qty} unid.`;
     }
 
     function captureDraft() {
@@ -1081,6 +1092,8 @@
       state.qty = 1;
       state.rollerHeightCm = 200;
       state.eyeletsEnabled = false;
+      state.eyeletSpacing = 'auto';
+      state.eyeletPlacement = 'all';
       createSampleImage();
       renderDraft();
     }
@@ -1172,7 +1185,7 @@
           </div>
           <div class="text-right shrink-0">
             ${listedPrice ? `
-              <span class="block text-[10px] text-slate-500">${mat.roller ? '80 × 200 cm' : 'Por m²'}</span>
+              <span class="block text-[10px] text-slate-500">${mat.roller ? '0,8 × 2 m' : 'Por m²'}</span>
               <span class="block text-xs text-slate-700">Neto ${price.net}</span>
               <span class="block text-xs text-slate-700">IVA ${price.iva}</span>
               <span class="text-sm font-bold text-slate-900">Total ${price.total}</span>
@@ -1267,7 +1280,7 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      ctx.fillText(`${quote.wCm} cm`, x + drawW / 2, y - 18);
+      ctx.fillText(`${formatMeasure(quote.wCm)} ${quote.wCm >= 100 ? 'm' : 'cm'}`, x + drawW / 2, y - 18);
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -1278,7 +1291,7 @@
       ctx.save();
       ctx.translate(x - 20, y + drawH / 2);
       ctx.rotate(-Math.PI / 2);
-      ctx.fillText(`${quote.hCm} cm`, 0, 0);
+      ctx.fillText(`${formatMeasure(quote.hCm)} ${quote.hCm >= 100 ? 'm' : 'cm'}`, 0, 0);
       ctx.restore();
 
       ctx.beginPath();
@@ -1306,7 +1319,7 @@
         qualityBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-rose-50 text-rose-700';
         qualityBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Resolución muy baja</span>';
         lowResWarning.classList.remove('hidden');
-        lowResWarningText.textContent = `Para ${quote.wCm} × ${quote.hCm} cm tu imagen queda en ${minDpi} DPI (${state.naturalWidth}×${state.naturalHeight} px). Podría verse pixelada de cerca; te sugerimos achicar las medidas o enviarnos una imagen de mayor resolución.`;
+        lowResWarningText.textContent = `Para ${formatDimensions(quote.wCm, quote.hCm)} tu imagen queda en ${minDpi} DPI (${state.naturalWidth}×${state.naturalHeight} px). Podría verse pixelada de cerca; te sugerimos achicar las medidas o enviarnos una imagen de mayor resolución.`;
       }
     }
 
@@ -1328,11 +1341,12 @@
       document.getElementById('imageScaleControls').hidden = !state.originalDimensions;
       if (state.originalDimensions) {
         const { widthCm, heightCm } = state.originalDimensions;
-        document.getElementById('originalSizeInfo').textContent = `100% corresponde a ${widthCm} × ${heightCm} cm, las medidas sugeridas al cargar la imagen.`;
+        document.getElementById('originalSizeInfo').textContent = `100% corresponde a ${formatDimensions(widthCm, heightCm)}, las medidas sugeridas al cargar la imagen.`;
       }
       document.getElementById('btnCancelEdit').hidden = !state.editingJob;
       btnFitOneSqm.textContent = state.dimensionsBeforeFit ? 'Volver al tamaño anterior' : 'Ajustar a 1 m²';
-      document.getElementById('summaryDimensions').textContent = `${quote.wCm} × ${quote.hCm} cm`;
+      document.getElementById('summaryDimensions').textContent = `${formatDimensions(quote.wCm, quote.hCm)}`;
+      document.getElementById('dimensionReading').textContent = quote.valid ? formatDimensions(quote.wCm, quote.hCm) : '';
       const ratioLabel = Math.abs(state.aspectRatio - 1) < 0.02 ? '1:1 (Cuadrada)' : `${state.aspectRatio.toFixed(2)}:1`;
       const sizeStr = state.fileSizeMB ? ` • ${state.fileSizeMB} MB` : '';
       fileMeta.textContent = state.originalFile ? `${state.fileName} • ${state.naturalWidth} × ${state.naturalHeight} px (${ratioLabel})${sizeStr}` : 'Sin archivo seleccionado';
@@ -1365,13 +1379,20 @@
           eyeletBadge.classList.remove('hidden');
           eyeletsCountText.textContent = `${quote.eyelets.length} ojetillos (${formatCLP(state.config.eyeletNetPrice)} + IVA c/u)`;
           eyeletsExtraPriceText.textContent = `+${formatCLP(quote.eyelets.length * state.config.eyeletNetPrice)} + IVA`;
+          const gaps = [
+            ...(state.eyeletPlacement !== 'sides' ? [['arriba y abajo', quote.wCm]] : []),
+            ...(state.eyeletPlacement !== 'top_bottom' ? [['en los laterales', quote.hCm]] : []),
+          ].map(([edge, cm]) => `${formatMeasure(Math.round(cm / eyeletIntervals(cm, state.eyeletSpacing) * 10) / 10, false)} cm ${edge}`);
+          document.getElementById('eyeletSpacingInfo').textContent = !quote.valid ? 'Ingresa las medidas para calcular la separación.'
+            : quote.eyelets.length === 4 ? 'Un ojetillo en cada esquina.'
+              : `Separación uniforme aproximada: ${gaps.join(' y ')}.`;
         } else {
           eyeletsOptions.classList.add('hidden');
           eyeletBadge.classList.add('hidden');
         }
       }
 
-      previewDimensionsText.textContent = `Medidas: ${quote.wCm} × ${quote.hCm} cm (${quote.areaSqm.toFixed(2)} m²)`;
+      previewDimensionsText.textContent = `Medidas: ${formatDimensions(quote.wCm, quote.hCm)} (${quote.areaSqm.toFixed(2)} m²)`;
       updateQualityIndicator(quote);
       const preview = document.getElementById('inlinePreview');
       preview.hidden = !state.showPreview;
@@ -1630,7 +1651,7 @@
         product.textContent = quote.mat.name;
         const dimensions = document.createElement('p');
         dimensions.className = 'text-sm text-slate-700';
-        dimensions.textContent = `${quote.wCm} × ${quote.hCm} cm (ancho × alto) · ${quote.qty} unid.`;
+        dimensions.textContent = `${formatDimensions(quote.wCm, quote.hCm)} (ancho × alto) · ${quote.qty} unid.`;
         const original = document.createElement('p');
         original.className = 'text-sm text-slate-700';
         original.textContent = `Archivo: ${file?.name ?? 'Pendiente'}`;
@@ -1867,7 +1888,7 @@
       goToCart();
     });
     document.getElementById('btnClearJob').addEventListener('click', () => {
-      if (state.jobs.length && !window.confirm('¿Quieres vaciar el carro y comenzar de cero?')) return;
+      if (state.jobs.length && !window.confirm('¿Quieres limpiar la cotización y quitar todos los trabajos del carro?')) return;
       state.jobs.length = 0;
       cartStatus.textContent = '';
       state.editingJob = null;
@@ -1913,7 +1934,18 @@
 
     document.getElementById('btnHeaderCart').addEventListener('click', goToCart);
     document.getElementById('btnMobileSend').addEventListener('click', goToCart);
-    document.getElementById('btnCloseOrder').addEventListener('click', () => orderModal.classList.add('hidden'));
+    function closeOrderModal() {
+      if (orderModal.classList.contains('hidden')) return;
+      orderModal.classList.add('hidden');
+      document.getElementById(quoteOnly ? 'btnQuoteOrder' : 'btnSendOrder').focus({ preventScroll: true });
+    }
+    document.getElementById('btnCloseOrder').addEventListener('click', closeOrderModal);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !orderModal.classList.contains('hidden')) {
+        event.preventDefault();
+        closeOrderModal();
+      }
+    });
 
     // Settings Modal
     function openSettings() {
