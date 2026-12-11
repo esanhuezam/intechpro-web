@@ -44,10 +44,24 @@
       content: ''; width: .65rem; height: .8rem;
       background: #b88b30; clip-path: polygon(40% 0, 95% 0, 68% 42%, 100% 42%, 27% 100%, 42% 57%, 0 57%);
     }
-    .intech-credit { text-align: right; margin: 1rem auto 0; max-width: 72rem; padding: .85rem 1rem 0; border-top: 1px solid #e2e8f0; }
-    .intech-credit a { display: inline-flex; align-items: center; gap: .55rem; color: #334155; font-size: .875rem; }
+    .vg-footer { margin-top: 2rem; border-top: 1px solid #e2e8f0; background: #fff; }
+    .vg-footer-inner { max-width: 72rem; margin: auto; padding: 1.25rem 1rem 1rem; }
+    .vg-footer-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; }
+    .vg-footer-brand { color: #133363; font-weight: 800; }
+    .vg-footer-address { margin-top: .2rem; color: #475569; font-size: .8125rem; }
+    .vg-footer-links { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; min-width: 0; }
+    .vg-footer-link { display: inline-flex; align-items: center; gap: .55rem; padding: .4rem .6rem; min-height: 2.75rem; border: 1px solid #e2e8f0; border-radius: .65rem; color: #263550; font-size: .8125rem; font-weight: 650; overflow-wrap: anywhere; }
+    .vg-footer-link:hover { background: #f8fafc; border-color: #a5b4fc; }
+    .vg-footer-icon { flex: 0 0 1.65rem; display: grid; place-items: center; height: 1.65rem; border-radius: .45rem; background: #eef2ff; color: #4338ca; }
+    .vg-footer-icon svg { width: 1rem; height: 1rem; }
+    #footerWhatsappLink .vg-footer-icon { background: #dcfce7; color: #166534; }
+    .vg-footer-facebook .vg-footer-icon { background: #dbeafe; color: #1d4ed8; }
+    .vg-footer-link:focus-visible, .intech-credit a:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+    .intech-credit { display: flex; justify-content: flex-end; margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #e2e8f0; }
+    .intech-credit a { display: inline-flex; align-items: baseline; gap: .4rem; color: #475569; font-size: .75rem; }
     .intech-credit a:hover { text-decoration: underline; }
-    .intech-credit img { width: 7rem; height: auto; border-radius: .35rem; }
+    .intech-wordmark { color: #101827; font-size: 1.05rem; font-weight: 900; letter-spacing: -.055em; }
+    @media (max-width: 1023px) { .vg-footer-inner { padding-bottom: 5.5rem; } }
     .vg-wordmark { color: #133363; font-weight: 800; letter-spacing: -.035em; }
     .vg-intro { margin: 0 0 .85rem; }
     .vg-intro h1 {
@@ -511,34 +525,35 @@
   </main>
 
   <!-- Footer with Social & Contact Links -->
-  <footer class="bg-white border-t border-slate-200 mt-8 py-5">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
-      <div class="flex items-center gap-2">
-        <span class="font-bold text-slate-900">Visión Gráfica</span>
-        <span>•</span>
-        <span>Los Castaños 356, Chiguayante</span>
+  <footer class="vg-footer">
+    <div class="vg-footer-inner">
+      <div class="vg-footer-main">
+        <div>
+          <p class="vg-footer-brand">Visión Gráfica</p>
+          <p class="vg-footer-address">Los Castaños 356, Chiguayante</p>
+        </div>
+        <nav aria-label="Contacto y redes de Visión Gráfica" class="vg-footer-links">
+          <a id="footerEmailLink" href="mailto:visiongrafic@gmail.com" class="vg-footer-link">
+            <span class="vg-footer-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+            <span id="footerEmailAddress">visiongrafic@gmail.com</span>
+          </a>
+          <a id="footerWhatsappLink" href="https://wa.me/56988236611" target="_blank" rel="noopener noreferrer" class="vg-footer-link">
+            <span class="vg-footer-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8 8 0 0 1-12 7l-4 1 1-4a8 8 0 1 1 15-4Z"/><path d="M9 8.5c-.5 2 2 5 4.5 6l1.5-1"/></svg></span>
+            <span>WhatsApp <span id="footerWhatsappNumber">+56988236611</span></span>
+          </a>
+          <a href="https://www.facebook.com/visiongrafica.conce/" target="_blank" rel="noopener noreferrer" class="vg-footer-link vg-footer-facebook">
+            <span class="vg-footer-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></span>
+            Facebook
+          </a>
+        </nav>
       </div>
-      <div class="flex flex-wrap items-center justify-center gap-4">
-        <a href="https://www.facebook.com/visiongrafica.conce/" target="_blank" rel="noopener noreferrer"
-          aria-label="Visión Gráfica en Facebook" class="inline-grid h-10 w-10 place-items-center rounded-full text-blue-700 hover:bg-blue-50">
-          <svg aria-hidden="true" class="h-6 w-6 fill-current" viewBox="0 0 24 24">
-            <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
-          </svg>
+      <p class="intech-credit">
+        <a href="https://www.intechpro.cl/" aria-label="Desarrollado por Intech Biobío">
+          <span>Desarrollado por</span>
+          <strong class="intech-wordmark">Intech</strong>
         </a>
-        <a id="footerEmailLink" href="mailto:visiongrafic@gmail.com" class="text-slate-700 hover:text-indigo-600 font-medium">
-          visiongrafic@gmail.com
-        </a>
-        <a id="footerWhatsappLink" href="https://wa.me/56988236611" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline font-semibold">
-          WhatsApp: +56 9 8823 6611
-        </a>
-      </div>
+      </p>
     </div>
-    <p class="intech-credit">
-      <a href="/">
-        <span>Desarrollado por</span>
-        <img src="./intech-logo.png" alt="Intech Biobío" />
-      </a>
-    </p>
   </footer>
 
   <!-- Sticky Mobile Bottom Price Bar -->
@@ -1468,9 +1483,10 @@
       const sizeStr = state.fileSizeMB ? ` • ${state.fileSizeMB} MB` : '';
       fileMeta.textContent = state.originalFile ? `${state.fileName} • ${state.naturalWidth} × ${state.naturalHeight} px (${ratioLabel})${sizeStr}` : 'Vista previa con diseño de ejemplo';
 
-      footerEmailLink.textContent = state.config.shopEmail;
+      document.getElementById('footerEmailAddress').textContent = state.config.shopEmail;
       footerEmailLink.href = `mailto:${state.config.shopEmail}`;
       footerWhatsappLink.href = `https://wa.me/${state.config.shopWhatsapp}`;
+      document.getElementById('footerWhatsappNumber').textContent = `+${state.config.shopWhatsapp}`;
 
       ratioFree.checked = !state.lockRatio;
       ratioLocked.checked = state.lockRatio;
