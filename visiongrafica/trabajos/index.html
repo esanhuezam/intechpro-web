@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Conoce trabajos de impresión digital, pendones y gráfica vehicular de Visión Gráfica en Chiguayante.">
+  <title>Trabajos de impresión digital · Visión Gráfica</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17294b; background: #f7f4ee; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; }
+    a:focus-visible { outline: 3px solid #b65545; outline-offset: 4px; }
+    .wrap { width: min(100% - 2rem, 68rem); margin-inline: auto; }
+    header { background: #fff; border-bottom: 1px solid #e7e0d6; }
+    nav, footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.05rem; font-weight: 800; text-decoration: none; }
+    .brand img { display: block; width: 2.5rem; height: 2.5rem; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .65rem 1rem; border-radius: .55rem; background: #17294b; color: #fff; font-weight: 700; text-decoration: none; }
+    .button:hover { background: #2a4679; }
+    .intro { padding-block: clamp(2.3rem, 6vw, 4.8rem) 2rem; }
+    .location { color: #914238; font-size: .85rem; font-weight: 750; }
+    h1 { max-width: 17ch; margin: .5rem 0 .8rem; font-size: clamp(2.25rem, 7vw, 4.8rem); line-height: 1.02; letter-spacing: -.055em; }
+    .intro p:last-child { max-width: 47ch; color: #43516a; line-height: 1.55; }
+    .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    figure { overflow: hidden; margin: 0; border: 1px solid #e7e0d6; border-radius: .9rem; background: white; }
+    figure a { display: block; }
+    figure img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; }
+    .vehicle img { object-position: center 66%; }
+    figcaption { padding: 1rem 1.2rem 1.2rem; }
+    figcaption h2 { margin: 0; font-size: 1.2rem; }
+    figcaption p { margin: .3rem 0 0; color: #43516a; font-size: .9rem; }
+    .contact { display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; flex-wrap: wrap; margin-block: 2rem; padding: 1.25rem; border-radius: .9rem; background: #e3eeeb; }
+    .contact h2 { margin: 0; font-size: 1.2rem; }
+    .contact p { margin: .3rem 0 0; color: #43516a; }
+    footer { border-top: 1px solid #e7e0d6; font-size: .88rem; }
+    @media (max-width: 600px) { .gallery { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Visión Gráfica">
+      <a class="brand" href="./"><img src="../favicon.svg" alt="" width="40" height="40">Visión Gráfica</a>
+      <a class="button" href="../">Abrir cotizador</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="intro-title">
+      <p class="location">Chiguayante · Región del Biobío</p>
+      <h1 id="intro-title">Impresión digital y gráfica vehicular</h1>
+      <p>Conoce nuestros trabajos y cotiza en línea tus pendones, lienzos, vinilos y gráficas de impresión.</p>
+    </section>
+    <section class="gallery" aria-label="Trabajos de Visión Gráfica">
+      <figure>
+        <a href="pendones.jpg"><img src="pendones.jpg" alt="Dos pendones Roller impresos para una presentación" width="720" height="960"></a>
+        <figcaption>
+          <h2>Pendones Roller</h2>
+          <p>Gráfica impresa para presentaciones y exhibiciones.</p>
+        </figcaption>
+      </figure>
+      <figure class="vehicle">
+        <a href="grafica-vehicular.jpg"><img src="grafica-vehicular.jpg" alt="Furgón blanco con gráfica personalizada en el taller" width="720" height="960"></a>
+        <figcaption>
+          <h2>Gráfica vehicular</h2>
+          <p>Diseños impresos aplicados a vehículos comerciales.</p>
+        </figcaption>
+      </figure>
+    </section>
+    <section class="contact" aria-labelledby="contact-title">
+      <div>
+        <h2 id="contact-title">¿Tienes un trabajo en mente?</h2>
+        <p>Los Castaños 356, Chiguayante</p>
+      </div>
+      <a class="button" href="https://wa.me/56988236611">Escríbenos por WhatsApp</a>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="https://www.facebook.com/visiongrafica.conce">Más trabajos en Facebook</a>
+      <a href="mailto:visiongrafic@gmail.com">visiongrafic@gmail.com</a>
+    </div>
+  </footer>
+</body>
+</html>
